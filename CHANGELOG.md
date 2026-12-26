@@ -8,6 +8,7 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ### Changed
 - **Acrylic (frosted-glass) window background on Windows** — The window now blurs and shows what is behind it, in both light and dark themes. An opaque layer painted by the default Avalonia window decorations had been hiding the acrylic effect. The diagonal sheen that imitated glass was removed on all platforms, including behind dialogs, in favor of flat tints.
+- **Acrylic (frosted-glass) window background on macOS** — The window now blurs what is behind it on macOS too, in both light and dark themes. Praxis had asked macOS only for a plain transparent window, which has no blur, and its shell tints were nearly opaque. The blur is clipped to the window's rounded corners.
 
 ### Removed
 - **Retired the cdidx code-search policy** — Removed the requirement to use `cdidx` and the ban on shell search commands from the AI-agent guidance and workflows, along with the Claude Code `cdidx` MCP registration, the shell-search deny list, and the `.agent_harness` command guard and its hooks. Agents may now use any search tool.
@@ -598,6 +599,7 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ### 変更
 - **Windows のウィンドウ背景をアクリル(すりガラス)化** — ライト/ダーク両テーマで、ウィンドウの背後がぼけて透けるようになりました。Avalonia 標準のウィンドウ装飾が塗る不透明な層がアクリル効果を隠していました。ガラスを模していた斜めの光沢は、ダイアログの背後も含めて全プラットフォームで取り除き、単色にしました。
+- **macOS のウィンドウ背景をアクリル(すりガラス)化** — macOS でもライト/ダーク両テーマで、ウィンドウの背後がぼけて透けるようになりました。これまで Praxis は macOS にぼかしのない単なる透明ウィンドウしか要求しておらず、shell の色味もほぼ不透明でした。ぼかしはウィンドウの角丸に合わせて切り抜いています。
 
 ### 削除
 - **cdidx コード検索ポリシーを廃止** — AI agent 向けガイドと workflow から `cdidx` の使用義務とシェル検索コマンドの禁止を削除しました。あわせて、Claude Code の `cdidx` MCP 登録、シェル検索の拒否リスト、`.agent_harness` の command guard とそのフックも削除しました。agent は任意の検索ツールを使えます。

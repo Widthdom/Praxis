@@ -192,6 +192,25 @@ public class AvaloniaShellSourceGuardTests
     }
 
     [Fact]
+    public void AvaloniaTheme_RequestsMacAcrylicBackdropWithTranslucentShellTints()
+    {
+        var theme = ReadRepositoryFile("Praxis.Avalonia", "Themes", "PseudoAcrylicTheme.axaml").ReplaceLineEndings("\n");
+        var behavior = ReadRepositoryFile("Praxis.Avalonia", "Behaviors", "MainWindowInteractionBehavior.cs").ReplaceLineEndings("\n");
+
+        Assert.Contains("ApplyMacAcrylicHints();", behavior, StringComparison.Ordinal);
+        Assert.Contains("ApplyMacRoundedCorners();", behavior, StringComparison.Ordinal);
+        Assert.Contains("ObjCClass(\"NSVisualEffectView\")", behavior, StringComparison.Ordinal);
+        Assert.Contains("ObjCSendIntPtrArg(nsWindow, ObjCSelector(\"setBackgroundColor:\"), ObjCSendIntPtr(ObjCClass(\"NSColor\"), ObjCSelector(\"clearColor\")));", behavior, StringComparison.Ordinal);
+        Assert.Contains("ObjCSendIntPtrArg(view, ObjCSelector(\"setMaskImage:\"), maskImage);", behavior, StringComparison.Ordinal);
+        Assert.Contains(
+            "if (!OperatingSystem.IsMacOS())\n        {\n            return;\n        }\n\n        // The XAML hint lists Transparent first, which macOS grants without any blur.\n        window.TransparencyLevelHint =\n        [\n            WindowTransparencyLevel.AcrylicBlur,",
+            behavior,
+            StringComparison.Ordinal);
+        Assert.Contains("<Style Selector=\"Window.macos Border.praxis-shell\">\n    <Setter Property=\"Background\" Value=\"{StaticResource PraxisMacShellBackground}\" />", theme, StringComparison.Ordinal);
+        Assert.Contains("<Style Selector=\"Window.macos.light Border.praxis-shell\">\n    <Setter Property=\"Background\" Value=\"{StaticResource PraxisMacLightShellBackground}\" />", theme, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void AvaloniaProject_EmbedsIconAssets()
     {
         var project = ReadRepositoryFile("Praxis.Avalonia", "Praxis.Avalonia.csproj");
