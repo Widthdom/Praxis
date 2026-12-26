@@ -6,6 +6,9 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ## [Unreleased]
 
+### Removed
+- **Retired the cdidx code-search policy** — Removed the requirement to use `cdidx` and the ban on shell search commands from the AI-agent guidance and workflows, along with the Claude Code `cdidx` MCP registration, the shell-search deny list, and the `.agent_harness` command guard and its hooks. Agents may now use any search tool.
+
 ## [2.0.7] - 2026-07-26
 
 ### Changed
@@ -589,6 +592,9 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 形式は Keep a Changelog に準拠し、バージョン管理は Semantic Versioning に従います。
 
 ## [Unreleased]
+
+### 削除
+- **cdidx コード検索ポリシーを廃止** — AI agent 向けガイドと workflow から `cdidx` の使用義務とシェル検索コマンドの禁止を削除しました。あわせて、Claude Code の `cdidx` MCP 登録、シェル検索の拒否リスト、`.agent_harness` の command guard とそのフックも削除しました。agent は任意の検索ツールを使えます。
 
 ## [2.0.7] - 2026-07-26
 

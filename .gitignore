@@ -58,7 +58,7 @@ Desktop.ini
 # Backups
 *.bak
 
-# Python cache (agent harness hooks)
+# Python cache
 __pycache__/
 *.pyc
 
