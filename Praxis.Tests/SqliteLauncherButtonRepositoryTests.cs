@@ -60,6 +60,22 @@ public class SqliteLauncherButtonRepositoryTests
     }
 
     [Fact]
+    public async Task NativeSqlite_IncludesFixForAggregateTermMemoryCorruption()
+    {
+        // GHSA-2m69-gcr7-jv3q is fixed in SQLite 3.50.2.
+        var connection = new SQLiteAsyncConnection(":memory:");
+        try
+        {
+            var version = await connection.ExecuteScalarAsync<string>("SELECT sqlite_version();");
+            Assert.True(Version.Parse(version) >= new Version(3, 50, 2), $"Loaded SQLite {version}.");
+        }
+        finally
+        {
+            await connection.CloseAsync();
+        }
+    }
+
+    [Fact]
     public async Task UpsertButtonAsync_PersistsV2Fields()
     {
         var databasePath = Path.Combine(Path.GetTempPath(), $"praxis-{Guid.NewGuid():N}.db3");
