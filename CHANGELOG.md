@@ -7,8 +7,13 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 ## [Unreleased]
 
 ### Changed
+- **Refreshed the visual design** — Controls, panels, and dialogs now have softer corners, thin outlines, and light shadows. The palette stays monochrome: focus, selection, and the default Save button stand out through shades of white, gray, and black, and only the status bar uses color. The Dock sits centered on its own shelf, status messages appear in a compact pill, and dialogs dim the window behind them. The editor's copy buttons appear when the pointer is over a field. Commands, shortcuts, and saved button positions are unchanged.
 - **Acrylic (frosted-glass) window background on Windows** — The window now blurs and shows what is behind it, in both light and dark themes. An opaque layer painted by the default Avalonia window decorations had been hiding the acrylic effect. The diagonal sheen that imitated glass was removed on all platforms, including behind dialogs, in favor of flat tints.
 - **Acrylic (frosted-glass) window background on macOS** — The window now blurs what is behind it on macOS too, in both light and dark themes. Praxis had asked macOS only for a plain transparent window, which has no blur, and its shell tints were nearly opaque. The blur is clipped to the window's rounded corners.
+
+### Fixed
+- **Conflict dialog title in the light theme** — The title was near-white text on a near-white background; it is now readable. Secondary text, such as editor labels, also has stronger contrast in the light theme.
+- **Invert Theme checkbox** — The checkbox now shows a check mark when it is on.
 
 ### Removed
 - **Retired the cdidx code-search policy** — Removed the requirement to use `cdidx` and the ban on shell search commands from the AI-agent guidance and workflows, along with the Claude Code `cdidx` MCP registration, the shell-search deny list, and the `.agent_harness` command guard and its hooks. Agents may now use any search tool.
@@ -601,8 +606,13 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 ## [Unreleased]
 
 ### 変更
+- **見た目のデザインを刷新** — コントロール、パネル、ダイアログを、柔らかい角丸、細い輪郭線、軽い影に統一しました。配色はモノトーンのままで、フォーカス、選択、既定の Save ボタンは白・灰・黒の濃淡で際立たせ、色はステータスバーだけに使います。Dock は専用の台座に載って中央に並び、ステータスは小さなカプセルで表示され、ダイアログの表示中は背後のウィンドウが暗くなります。編集画面のコピーボタンは、ポインターを欄に重ねると現れます。コマンド、ショートカット、保存済みのボタン位置は変わりません。
 - **Windows のウィンドウ背景をアクリル(すりガラス)化** — ライト/ダーク両テーマで、ウィンドウの背後がぼけて透けるようになりました。Avalonia 標準のウィンドウ装飾が塗る不透明な層がアクリル効果を隠していました。ガラスを模していた斜めの光沢は、ダイアログの背後も含めて全プラットフォームで取り除き、単色にしました。
 - **macOS のウィンドウ背景をアクリル(すりガラス)化** — macOS でもライト/ダーク両テーマで、ウィンドウの背後がぼけて透けるようになりました。これまで Praxis は macOS にぼかしのない単なる透明ウィンドウしか要求しておらず、shell の色味もほぼ不透明でした。ぼかしはウィンドウの角丸に合わせて切り抜いています。
+
+### 修正
+- **ライトテーマの競合ダイアログのタイトル** — ほぼ白の背景にほぼ白の文字で表示されていたタイトルを読めるようにしました。編集画面のラベルなどの補助的な文字も、ライトテーマでのコントラストを高めました。
+- **Invert Theme のチェックボックス** — オンのときにチェックマークが表示されるようになりました。
 
 ### 削除
 - **cdidx コード検索ポリシーを廃止** — AI agent 向けガイドと workflow から `cdidx` の使用義務とシェル検索コマンドの禁止を削除しました。あわせて、Claude Code の `cdidx` MCP 登録、シェル検索の拒否リスト、`.agent_harness` の command guard とそのフックも削除しました。agent は任意の検索ツールを使えます。

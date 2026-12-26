@@ -25,10 +25,10 @@ public sealed class StatusKindToBrushConverter : IMultiValueConverter
 
         return kind switch
         {
-            LauncherStatusKind.Success => Brush(light ? "#CFEFD8" : "#1F5B3B"),
-            LauncherStatusKind.Error => Brush(light ? "#F2D1D1" : "#713333"),
-            LauncherStatusKind.Busy => Brush(light ? "#F0E5BC" : "#66572B"),
-            _ => Brush(light ? "#ECECEC" : "#282828"),
+            LauncherStatusKind.Success => Brush(light ? "#DDF5E3" : "#1E4D2E"),
+            LauncherStatusKind.Error => Brush(light ? "#FDE3E1" : "#6B2A27"),
+            LauncherStatusKind.Busy => Brush(light ? "#FFF1CC" : "#5C4716"),
+            _ => Brush(light ? "#F5F5F5" : "#2C2C2C"),
         };
     }
 

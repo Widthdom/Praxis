@@ -19,30 +19,30 @@ public sealed class LauncherButtonBackgroundConverter : IMultiValueConverter
 
         if (inverted && selected)
         {
-            return Brush(light ? "#404040" : "#C8C8C8");
+            return Brush(light ? "#666666" : "#B4B4B4");
         }
 
         if (inverted)
         {
             if (pointerOver)
             {
-                return Brush(light ? "#444444" : "#D0D0D0");
+                return Brush(light ? "#4A4A4A" : "#FFFFFF");
             }
 
-            return Brush(light ? "#565656" : "#F2F2F2");
+            return Brush(light ? "#3A3A3A" : "#E8E8E8");
         }
 
         if (selected)
         {
-            return Brush(light ? "#C8C8C8" : "#404040");
+            return Brush(light ? "#C8C8C8" : "#666666");
         }
 
         if (pointerOver)
         {
-            return Brush(light ? "#D0D0D0" : "#444444");
+            return Brush(light ? "#EDEDED" : "#4A4A4A");
         }
 
-        return Brush(light ? "#FFFFFF" : "#565656");
+        return Brush(light ? "#FFFFFF" : "#3A3A3A");
     }
 
     private static IBrush Brush(string color)
