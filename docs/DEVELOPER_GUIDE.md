@@ -28,7 +28,7 @@ This guide describes the current Praxis v2 Avalonia architecture. Test-specific 
 - `Praxis.Avalonia/Views/` - Avalonia windows and user-facing visual surfaces
 - `Praxis.Avalonia/Behaviors/` - UI infrastructure behaviors such as frameless-window drag support
 - `Praxis.Avalonia/Converters/` - UI-only value conversion from Core enum values to Avalonia types
-- `Praxis.Avalonia/Themes/` - pseudo-acrylic dark theme resources
+- `Praxis.Avalonia/Themes/` - acrylic light/dark theme resources. On Windows the shell tints sit over the real acrylic backdrop, so the theme also clears the opaque background of Avalonia's `WindowDrawnDecorations`
 - `Praxis.Avalonia/Services/` - app-local desktop services such as command/default-app execution, macOS Dock icon setup, and file-backed state sync
 - `Praxis.Core/Models/` - UI-independent state models and records
 - `Praxis.Core/Logic/` - pure policy and resolver logic
@@ -131,7 +131,7 @@ dotnet test Praxis.Tests/Praxis.Tests.csproj -c Release --nologo
 - `Praxis.Avalonia/Views/` - Avalonia window と画面
 - `Praxis.Avalonia/Behaviors/` - フレームレスウィンドウのドラッグなどの UI infrastructure behavior
 - `Praxis.Avalonia/Converters/` - Core enum から Avalonia 型への UI 専用変換
-- `Praxis.Avalonia/Themes/` - 擬似アクリル風ダークテーマ
+- `Praxis.Avalonia/Themes/` - アクリル風ライト/ダークテーマ。Windows では shell の色味を実際のアクリル背景に重ねるため、Avalonia の `WindowDrawnDecorations` が塗る不透明な背景も透明化する
 - `Praxis.Avalonia/Services/` - コマンド/既定アプリ起動、macOS Dock icon 設定、ファイルベース state sync などの app-local desktop service
 - `Praxis.Core/Models/` - UI 非依存の状態 Model / record
 - `Praxis.Core/Logic/` - 純粋な policy / resolver

@@ -25,8 +25,6 @@
                 Background="#01000000"
                 chrome:WindowDecorationProperties.ElementRole="TitleBar"
                 behaviors:WindowDragBehavior.IsDragArea="True" />
-        <Border Classes="praxis-acrylic-sheen"
-                IsHitTestVisible="False" />
         <Grid x:Name="ShellContent"
               RowDefinitions="Auto,Auto,*,Auto,Auto"
               Margin="18">

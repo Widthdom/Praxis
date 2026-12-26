@@ -175,6 +175,23 @@ public class AvaloniaShellSourceGuardTests
     }
 
     [Fact]
+    public void AvaloniaTheme_KeepsWindowsAcrylicBackdropVisible()
+    {
+        var theme = ReadRepositoryFile("Praxis.Avalonia", "Themes", "PseudoAcrylicTheme.axaml").ReplaceLineEndings("\n");
+        var behavior = ReadRepositoryFile("Praxis.Avalonia", "Behaviors", "MainWindowInteractionBehavior.cs");
+
+        Assert.Contains("WindowTransparencyLevel.AcrylicBlur", behavior, StringComparison.Ordinal);
+        Assert.DoesNotContain("GradientBrush", theme, StringComparison.Ordinal);
+        foreach (var part in new[] { "Border#PART_WindowBorder", "Panel#PART_TitleBar" })
+        {
+            Assert.Contains(
+                $"<Style Selector=\"WindowDrawnDecorations:not(.opaque) /template/ {part}\">\n    <Setter Property=\"Background\" Value=\"Transparent\" />",
+                theme,
+                StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
     public void AvaloniaProject_EmbedsIconAssets()
     {
         var project = ReadRepositoryFile("Praxis.Avalonia", "Praxis.Avalonia.csproj");

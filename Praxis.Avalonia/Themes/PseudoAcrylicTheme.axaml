@@ -3,40 +3,29 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <Styles.Resources>
     <FontFamily x:Key="PraxisWindowsUiFontFamily">avares://Praxis/Assets/Fonts#Inter, Yu Gothic UI, Meiryo</FontFamily>
-    <LinearGradientBrush x:Key="PraxisShellBackground" StartPoint="0%,0%" EndPoint="100%,100%">
-      <GradientStop Color="#F0202020" Offset="0" />
-      <GradientStop Color="#E2323232" Offset="0.42" />
-      <GradientStop Color="#DC191919" Offset="0.72" />
-      <GradientStop Color="#EE262626" Offset="1" />
-    </LinearGradientBrush>
-    <LinearGradientBrush x:Key="PraxisWindowsShellBackground" StartPoint="0%,0%" EndPoint="100%,100%">
-      <GradientStop Color="#74222222" Offset="0" />
-      <GradientStop Color="#6A303030" Offset="0.36" />
-      <GradientStop Color="#70292929" Offset="0.66" />
-      <GradientStop Color="#661E1E1E" Offset="1" />
-    </LinearGradientBrush>
-    <LinearGradientBrush x:Key="PraxisLightShellBackground" StartPoint="0%,0%" EndPoint="100%,100%">
-      <GradientStop Color="#B8FFFFFF" Offset="0" />
-      <GradientStop Color="#9ADCDCDC" Offset="0.5" />
-      <GradientStop Color="#E0FFFFFF" Offset="1" />
-    </LinearGradientBrush>
+    <SolidColorBrush x:Key="PraxisShellBackground" Color="#E82C2C2C" />
+    <SolidColorBrush x:Key="PraxisWindowsShellBackground" Color="#90212121" />
+    <SolidColorBrush x:Key="PraxisWindowsLightShellBackground" Color="#90F3F3F3" />
+    <SolidColorBrush x:Key="PraxisLightShellBackground" Color="#E3EEEEEE" />
     <SolidColorBrush x:Key="PraxisSurfaceBrush" Color="#2E2E2E" Opacity="0.78" />
     <SolidColorBrush x:Key="PraxisSurfaceStrongBrush" Color="#3A3A3A" Opacity="0.9" />
     <SolidColorBrush x:Key="PraxisTextPrimaryBrush" Color="#F4F4F4" />
     <SolidColorBrush x:Key="PraxisTextSecondaryBrush" Color="#B0B0B0" />
     <SolidColorBrush x:Key="PraxisPlaceholderBrush" Color="#8E8E8E" />
     <SolidColorBrush x:Key="PraxisAccentBrush" Color="#A0A0A0" />
-    <LinearGradientBrush x:Key="PraxisGlassBackdropBrush" StartPoint="0%,0%" EndPoint="100%,100%">
-      <GradientStop Color="#B81A1A1A" Offset="0" />
-      <GradientStop Color="#C0383838" Offset="0.48" />
-      <GradientStop Color="#B4141414" Offset="1" />
-    </LinearGradientBrush>
-    <LinearGradientBrush x:Key="PraxisLightGlassBackdropBrush" StartPoint="0%,0%" EndPoint="100%,100%">
-      <GradientStop Color="#B8FFFFFF" Offset="0" />
-      <GradientStop Color="#AAD0D0D0" Offset="0.5" />
-      <GradientStop Color="#C8FFFFFF" Offset="1" />
-    </LinearGradientBrush>
+    <SolidColorBrush x:Key="PraxisGlassBackdropBrush" Color="#BC262626" />
+    <SolidColorBrush x:Key="PraxisLightGlassBackdropBrush" Color="#B8E8E8E8" />
   </Styles.Resources>
+
+  <!-- Avalonia's drawn decorations paint an opaque layer between the acrylic backdrop and the window content.
+       :not() gives these setters trigger priority; a plain style would lose to the template's own values. -->
+  <Style Selector="WindowDrawnDecorations:not(.opaque) /template/ Border#PART_WindowBorder">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+
+  <Style Selector="WindowDrawnDecorations:not(.opaque) /template/ Panel#PART_TitleBar">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
 
   <Style Selector="Window.praxis-main">
     <Setter Property="Background" Value="Transparent" />
@@ -70,48 +59,6 @@
     <Setter Property="BoxShadow" Value="inset 0 1 0 0 #28FFFFFF" />
   </Style>
 
-  <Style Selector="Border.praxis-acrylic-sheen">
-    <Setter Property="Background">
-      <Setter.Value>
-        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-          <GradientStop Color="#34FFFFFF" Offset="0" />
-          <GradientStop Color="#12000000" Offset="0.24" />
-          <GradientStop Color="#28FFFFFF" Offset="0.48" />
-          <GradientStop Color="#12000000" Offset="0.72" />
-          <GradientStop Color="#20FFFFFF" Offset="1" />
-        </LinearGradientBrush>
-      </Setter.Value>
-    </Setter>
-  </Style>
-
-  <Style Selector="Window.windows Border.praxis-acrylic-sheen">
-    <Setter Property="Background">
-      <Setter.Value>
-        <LinearGradientBrush StartPoint="4%,0%" EndPoint="100%,100%">
-          <GradientStop Color="#08FFFFFF" Offset="0" />
-          <GradientStop Color="#18FFFFFF" Offset="0.32" />
-          <GradientStop Color="#26FFFFFF" Offset="0.48" />
-          <GradientStop Color="#10FFFFFF" Offset="0.66" />
-          <GradientStop Color="#06FFFFFF" Offset="1" />
-        </LinearGradientBrush>
-      </Setter.Value>
-    </Setter>
-  </Style>
-
-  <Style Selector="Window.light Border.praxis-acrylic-sheen">
-    <Setter Property="Background">
-      <Setter.Value>
-        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-          <GradientStop Color="#DCFFFFFF" Offset="0" />
-          <GradientStop Color="#66B8B8B8" Offset="0.26" />
-          <GradientStop Color="#88FFFFFF" Offset="0.5" />
-          <GradientStop Color="#78BEBEBE" Offset="0.72" />
-          <GradientStop Color="#B0FFFFFF" Offset="1" />
-        </LinearGradientBrush>
-      </Setter.Value>
-    </Setter>
-  </Style>
-
   <Style Selector="Window.praxis-main Border.praxis-shell">
     <Setter Property="CornerRadius" Value="8" />
   </Style>
@@ -135,6 +82,10 @@
     <Setter Property="Background" Value="{StaticResource PraxisLightShellBackground}" />
     <Setter Property="BorderBrush" Value="#80FFFFFF" />
     <Setter Property="BoxShadow" Value="inset 0 1 0 0 #CCFFFFFF" />
+  </Style>
+
+  <Style Selector="Window.windows.light Border.praxis-shell">
+    <Setter Property="Background" Value="{StaticResource PraxisWindowsLightShellBackground}" />
   </Style>
 
   <Style Selector="TextBox.praxis-input">

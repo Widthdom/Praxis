@@ -14,7 +14,7 @@
 Source code: MIT (see [`LICENSE`](LICENSE)). Bundled Inter font files: SIL Open Font License 1.1 (see [`Praxis.Avalonia/Assets/Fonts/LICENSE.txt`](Praxis.Avalonia/Assets/Fonts/LICENSE.txt)).
 
 ## Overview
-Praxis v2 is an Avalonia desktop launcher migration. The app uses strict-MVVM Core models with model-owned launcher button state, a pseudo-acrylic frameless resizable shell, command execution with suggestions, search, free-positioned launcher buttons on a dynamically sized placement surface, a persisted Dock promoted only from placement-area launcher-button clicks, a model-driven status bar, SQLite-backed launcher persistence, launch logging, button editing, drag/multi-select operations, file-backed launcher-button sync, and basic desktop command/default-app execution. When the Praxis window becomes active, the Command field is focused automatically so command execution is ready immediately.
+Praxis v2 is an Avalonia desktop launcher migration. The app uses strict-MVVM Core models with model-owned launcher button state, a frameless resizable shell with a blurred, translucent acrylic (frosted-glass) background on Windows, command execution with suggestions, search, free-positioned launcher buttons on a dynamically sized placement surface, a persisted Dock promoted only from placement-area launcher-button clicks, a model-driven status bar, SQLite-backed launcher persistence, launch logging, button editing, drag/multi-select operations, file-backed launcher-button sync, and basic desktop command/default-app execution. When the Praxis window becomes active, the Command field is focused automatically so command execution is ready immediately.
 
 On Windows, the shell embeds the Inter typeface for consistent Latin UI typography and falls back to `Yu Gothic UI` or `Meiryo` for characters Inter does not cover. macOS and Linux keep their platform font stacks.
 
@@ -75,7 +75,7 @@ dotnet build Praxis.Avalonia/Praxis.Avalonia.csproj -c Release --nologo
 ソースコード: MIT（[`LICENSE`](LICENSE) を参照）。同梱する Inter font files: SIL Open Font License 1.1（[`Praxis.Avalonia/Assets/Fonts/LICENSE.txt`](Praxis.Avalonia/Assets/Fonts/LICENSE.txt) を参照）。
 
 ## 概要
-Praxis v2 は Avalonia へのデスクトップランチャー移行版です。strict MVVM の Core model がランチャーボタン状態を所有し、擬似アクリル風のリサイズ可能なフレームレス shell、候補付き Command 実行、Search、動的に広がる配置面上の自由配置ボタン、配置領域のランチャーボタンクリックからだけ昇格する永続化 Dock、Model 駆動のステータスバー、SQLite 永続化、launch log、ボタン編集、ドラッグ/複数選択操作、ファイルベースの launcher-button 同期、基本的なデスクトップコマンド/既定アプリ起動を持ちます。Praxis ウィンドウがアクティブになると Command 欄へ自動フォーカスし、すぐに Command 実行できる状態にします。
+Praxis v2 は Avalonia へのデスクトップランチャー移行版です。strict MVVM の Core model がランチャーボタン状態を所有し、背後をぼかして透過するアクリル(すりガラス)背景を Windows で使うリサイズ可能なフレームレス shell、候補付き Command 実行、Search、動的に広がる配置面上の自由配置ボタン、配置領域のランチャーボタンクリックからだけ昇格する永続化 Dock、Model 駆動のステータスバー、SQLite 永続化、launch log、ボタン編集、ドラッグ/複数選択操作、ファイルベースの launcher-button 同期、基本的なデスクトップコマンド/既定アプリ起動を持ちます。Praxis ウィンドウがアクティブになると Command 欄へ自動フォーカスし、すぐに Command 実行できる状態にします。
 
 Windows では英数字 UI の typography を揃えるため、shell に Inter typeface を埋め込みます。Inter が持たない文字は `Yu Gothic UI` または `Meiryo` へ fallback します。macOS と Linux はそれぞれの platform font stack を維持します。
 
