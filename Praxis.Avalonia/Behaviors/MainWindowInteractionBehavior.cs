@@ -18,6 +18,10 @@ namespace Praxis.Avalonia.Behaviors;
 public sealed class MainWindowInteractionBehavior
 {
     private const string CoreGraphicsLibrary = "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics";
+    private const string ObjCLibrary = "/usr/lib/libobjc.A.dylib";
+    private const double MacCornerRadiusDip = 8;
+    private const nint NSImageResizingModeStretch = 1;
+    private static IntPtr macCornerMaskImage;
     private const string DwmApiLibrary = "dwmapi.dll";
     private const string Shell32Library = "shell32.dll";
     private const string User32Library = "user32.dll";
@@ -253,6 +257,7 @@ public sealed class MainWindowInteractionBehavior
     private void Attach()
     {
         ApplyWindowsWindowChromeHints();
+        ApplyMacAcrylicHints();
         window.Activated += WindowOnActivated;
         window.Opened += WindowOnOpened;
         window.Closed += WindowOnClosed;
@@ -384,6 +389,8 @@ public sealed class MainWindowInteractionBehavior
         UpdateMacMinimizeState();
         SyncWindowThemeClasses();
         ApplyWindowsRoundedCorners();
+        ApplyMacRoundedCorners();
+        Dispatcher.UIThread.Post(ApplyMacRoundedCorners, DispatcherPriority.Loaded);
         Dispatcher.UIThread.Post(ApplyWindowsWindowIcons, DispatcherPriority.Loaded);
         Dispatcher.UIThread.Post(ApplyWindowsSnapWindowStyles, DispatcherPriority.Loaded);
         Dispatcher.UIThread.Post(InstallWindowsCaptionHitTest, DispatcherPriority.Loaded);
@@ -908,6 +915,7 @@ public sealed class MainWindowInteractionBehavior
         window.Classes.Set("fullscreen", window.WindowState == WindowState.FullScreen);
         window.Classes.Set("maximized", window.WindowState == WindowState.Maximized);
         ApplyWindowsRoundedCorners();
+        ApplyMacRoundedCorners();
         if (shellContent is not null)
         {
             shellContent.Margin = ResolveShellContentMargin();
@@ -1147,6 +1155,114 @@ public sealed class MainWindowInteractionBehavior
             WindowTransparencyLevel.Transparent,
         ];
         window.ExtendClientAreaTitleBarHeightHint = WindowsCaptionHitHeightDip;
+    }
+
+    private void ApplyMacAcrylicHints()
+    {
+        if (!OperatingSystem.IsMacOS())
+        {
+            return;
+        }
+
+        // The XAML hint lists Transparent first, which macOS grants without any blur.
+        window.TransparencyLevelHint =
+        [
+            WindowTransparencyLevel.AcrylicBlur,
+            WindowTransparencyLevel.Blur,
+            WindowTransparencyLevel.Transparent,
+        ];
+    }
+
+    private void ApplyMacRoundedCorners()
+    {
+        if (!OperatingSystem.IsMacOS())
+        {
+            return;
+        }
+
+        var handle = window.TryGetPlatformHandle();
+        if (handle is null || handle.Handle == IntPtr.Zero)
+        {
+            return;
+        }
+
+        var nsWindow = handle.HandleDescriptor == "NSView"
+            ? ObjCSendIntPtr(handle.Handle, ObjCSelector("window"))
+            : handle.Handle;
+        if (nsWindow == IntPtr.Zero)
+        {
+            return;
+        }
+
+        // The borderless window has square corners, so the acrylic backdrop showed outside the shell's rounded corners.
+        // Behind-window blur is composited by the window server and ignores layer clipping, so mask each blur view instead.
+        var contentView = ObjCSendIntPtr(nsWindow, ObjCSelector("contentView"));
+        if (contentView == IntPtr.Zero)
+        {
+            return;
+        }
+
+        // The window's own background (the system windowBackgroundColor) fills the whole square frame, corners included.
+        ObjCSendIntPtrArg(nsWindow, ObjCSelector("setBackgroundColor:"), ObjCSendIntPtr(ObjCClass("NSColor"), ObjCSelector("clearColor")));
+        var frameView = ObjCSendIntPtr(contentView, ObjCSelector("superview"));
+        var maskImage = window.WindowState == WindowState.FullScreen ? IntPtr.Zero : GetMacCornerMaskImage();
+        ApplyMacVisualEffectMask(frameView == IntPtr.Zero ? contentView : frameView, maskImage);
+        ObjCSendVoid(nsWindow, ObjCSelector("invalidateShadow"));
+    }
+
+    private static void ApplyMacVisualEffectMask(IntPtr view, IntPtr maskImage)
+    {
+        if (ObjCSendBoolResult(view, ObjCSelector("isKindOfClass:"), ObjCClass("NSVisualEffectView")))
+        {
+            ObjCSendIntPtrArg(view, ObjCSelector("setMaskImage:"), maskImage);
+        }
+
+        var subviews = ObjCSendIntPtr(view, ObjCSelector("subviews"));
+        if (subviews == IntPtr.Zero)
+        {
+            return;
+        }
+
+        var count = ObjCSendNInt(subviews, ObjCSelector("count"));
+        for (nint index = 0; index < count; index++)
+        {
+            ApplyMacVisualEffectMask(ObjCSendIntPtrNInt(subviews, ObjCSelector("objectAtIndex:"), index), maskImage);
+        }
+    }
+
+    private static IntPtr GetMacCornerMaskImage()
+    {
+        if (macCornerMaskImage != IntPtr.Zero)
+        {
+            return macCornerMaskImage;
+        }
+
+        // A stretchable rounded rectangle: the cap insets keep the corners fixed while the middle stretches to the window size.
+        var edge = (MacCornerRadiusDip * 2) + 1;
+        var image = ObjCSendIntPtr(ObjCClass("NSImage"), ObjCSelector("alloc"));
+        image = ObjCSendIntPtrSize(image, ObjCSelector("initWithSize:"), new CGSize(edge, edge));
+        if (image == IntPtr.Zero)
+        {
+            return IntPtr.Zero;
+        }
+
+        ObjCSendVoid(image, ObjCSelector("lockFocus"));
+        ObjCSendVoid(ObjCSendIntPtr(ObjCClass("NSColor"), ObjCSelector("blackColor")), ObjCSelector("set"));
+        var path = ObjCSendIntPtrRoundedRect(
+            ObjCClass("NSBezierPath"),
+            ObjCSelector("bezierPathWithRoundedRect:xRadius:yRadius:"),
+            new CGRect(0, 0, edge, edge),
+            MacCornerRadiusDip,
+            MacCornerRadiusDip);
+        ObjCSendVoid(path, ObjCSelector("fill"));
+        ObjCSendVoid(image, ObjCSelector("unlockFocus"));
+        ObjCSendEdgeInsets(
+            image,
+            ObjCSelector("setCapInsets:"),
+            new NSEdgeInsets(MacCornerRadiusDip, MacCornerRadiusDip, MacCornerRadiusDip, MacCornerRadiusDip));
+        ObjCSendNIntArg(image, ObjCSelector("setResizingMode:"), NSImageResizingModeStretch);
+        macCornerMaskImage = image;
+        return image;
     }
 
     private void ApplyWindowsRoundedCorners()
@@ -1963,6 +2079,15 @@ public sealed class MainWindowInteractionBehavior
     }
 
     [StructLayout(LayoutKind.Sequential)]
+    private readonly record struct CGSize(double Width, double Height);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private readonly record struct CGRect(double X, double Y, double Width, double Height);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private readonly record struct NSEdgeInsets(double Top, double Left, double Bottom, double Right);
+
+    [StructLayout(LayoutKind.Sequential)]
     private readonly struct PROPERTYKEY
     {
         public Guid FormatId { get; init; }
@@ -2039,6 +2164,43 @@ public sealed class MainWindowInteractionBehavior
 
     [DllImport("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation")]
     private static extern void CFRelease(IntPtr cf);
+
+    [DllImport(ObjCLibrary, EntryPoint = "sel_registerName")]
+    private static extern IntPtr ObjCSelector(string name);
+
+    [DllImport(ObjCLibrary, EntryPoint = "objc_msgSend")]
+    private static extern IntPtr ObjCSendIntPtr(IntPtr receiver, IntPtr selector);
+
+    [DllImport(ObjCLibrary, EntryPoint = "objc_msgSend")]
+    private static extern void ObjCSendVoid(IntPtr receiver, IntPtr selector);
+
+    [DllImport(ObjCLibrary, EntryPoint = "objc_getClass")]
+    private static extern IntPtr ObjCClass(string name);
+
+    [DllImport(ObjCLibrary, EntryPoint = "objc_msgSend")]
+    private static extern IntPtr ObjCSendIntPtrArg(IntPtr receiver, IntPtr selector, IntPtr value);
+
+    [DllImport(ObjCLibrary, EntryPoint = "objc_msgSend")]
+    [return: MarshalAs(UnmanagedType.I1)]
+    private static extern bool ObjCSendBoolResult(IntPtr receiver, IntPtr selector, IntPtr value);
+
+    [DllImport(ObjCLibrary, EntryPoint = "objc_msgSend")]
+    private static extern nint ObjCSendNInt(IntPtr receiver, IntPtr selector);
+
+    [DllImport(ObjCLibrary, EntryPoint = "objc_msgSend")]
+    private static extern IntPtr ObjCSendIntPtrNInt(IntPtr receiver, IntPtr selector, nint value);
+
+    [DllImport(ObjCLibrary, EntryPoint = "objc_msgSend")]
+    private static extern void ObjCSendNIntArg(IntPtr receiver, IntPtr selector, nint value);
+
+    [DllImport(ObjCLibrary, EntryPoint = "objc_msgSend")]
+    private static extern IntPtr ObjCSendIntPtrSize(IntPtr receiver, IntPtr selector, CGSize size);
+
+    [DllImport(ObjCLibrary, EntryPoint = "objc_msgSend")]
+    private static extern IntPtr ObjCSendIntPtrRoundedRect(IntPtr receiver, IntPtr selector, CGRect rect, double xRadius, double yRadius);
+
+    [DllImport(ObjCLibrary, EntryPoint = "objc_msgSend")]
+    private static extern void ObjCSendEdgeInsets(IntPtr receiver, IntPtr selector, NSEdgeInsets insets);
 
     [DllImport(DwmApiLibrary)]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int attributeValue, int attributeSize);
