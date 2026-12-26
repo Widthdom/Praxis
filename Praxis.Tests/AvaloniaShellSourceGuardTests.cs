@@ -149,7 +149,7 @@ public class AvaloniaShellSourceGuardTests
               <Style Selector="Window.praxis-main">
                 <Setter Property="Background" Value="Transparent" />
                 <Setter Property="FontFamily" Value="Inter, Hiragino Sans, Yu Gothic, Meiryo, Segoe UI, -apple-system, BlinkMacSystemFont" />
-                <Setter Property="Foreground" Value="{StaticResource PraxisTextPrimaryBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource PraxisTextPrimaryBrush}" />
               </Style>
             """,
             theme,
@@ -163,7 +163,7 @@ public class AvaloniaShellSourceGuardTests
             theme,
             StringComparison.Ordinal);
         Assert.Contains("<Style Selector=\"Button.praxis-create:focus\">", theme, StringComparison.Ordinal);
-        Assert.Contains("<Setter Property=\"BorderBrush\" Value=\"#A0A0A0\" />", theme, StringComparison.Ordinal);
+        Assert.Contains("<Setter Property=\"BorderBrush\" Value=\"{DynamicResource PraxisFocusBorderBrush}\" />", theme, StringComparison.Ordinal);
         Assert.Contains("<Style Selector=\"TextBlock.praxis-compact-tooltip\">", theme, StringComparison.Ordinal);
         Assert.Contains("<Setter Property=\"Margin\" Value=\"0,1,0,0\" />", theme, StringComparison.Ordinal);
         Assert.Contains("Classes=\"praxis-compact-tooltip\" Text=\"Create button\"", xaml, StringComparison.Ordinal);
@@ -172,6 +172,36 @@ public class AvaloniaShellSourceGuardTests
         Assert.True(File.Exists(Path.Combine(fontsPath, "Inter-SemiBold.ttf")));
         Assert.True(File.Exists(Path.Combine(fontsPath, "Inter-Bold.ttf")));
         Assert.True(File.Exists(Path.Combine(fontsPath, "LICENSE.txt")));
+    }
+
+    [Fact]
+    public void AvaloniaTheme_DefinesEveryColorTokenForLightAndDark()
+    {
+        var theme = ReadRepositoryFile("Praxis.Avalonia", "Themes", "PseudoAcrylicTheme.axaml");
+        var xaml = ReadRepositoryFile("Praxis.Avalonia", "Views", "MainWindow.axaml");
+        var light = ReadThemeTokens(theme, "Light");
+        var dark = ReadThemeTokens(theme, "Dark");
+        var used = System.Text.RegularExpressions.Regex.Matches(theme + xaml, @"\{DynamicResource (Praxis\w+)\}")
+            .Select(static match => match.Groups[1].Value)
+            .Distinct();
+
+        Assert.NotEmpty(light);
+        Assert.Equal(light, dark);
+        Assert.All(used, token => Assert.Contains(token, light));
+
+        // A StaticResource color would not follow the theme and can leave text unreadable.
+        Assert.DoesNotContain("{StaticResource PraxisText", xaml, StringComparison.Ordinal);
+    }
+
+    private static string[] ReadThemeTokens(string theme, string variant)
+    {
+        var start = theme.IndexOf($"<ResourceDictionary x:Key=\"{variant}\">", StringComparison.Ordinal);
+        Assert.True(start >= 0);
+        var end = theme.IndexOf("</ResourceDictionary>", start, StringComparison.Ordinal);
+        return System.Text.RegularExpressions.Regex.Matches(theme[start..end], "x:Key=\"(Praxis\\w+)\"")
+            .Select(static match => match.Groups[1].Value)
+            .Order(StringComparer.Ordinal)
+            .ToArray();
     }
 
     [Fact]

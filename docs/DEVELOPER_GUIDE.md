@@ -28,7 +28,7 @@ This guide describes the current Praxis v2 Avalonia architecture. Test-specific 
 - `Praxis.Avalonia/Views/` - Avalonia windows and user-facing visual surfaces
 - `Praxis.Avalonia/Behaviors/` - UI infrastructure behaviors such as frameless-window drag support
 - `Praxis.Avalonia/Converters/` - UI-only value conversion from Core enum values to Avalonia types
-- `Praxis.Avalonia/Themes/` - acrylic light/dark theme resources. On Windows the shell tints sit over the real acrylic backdrop, so the theme also clears the opaque background of Avalonia's `WindowDrawnDecorations`. On macOS the behavior requests `AcrylicBlur` ahead of the XAML's `Transparent` hint, and the shell uses translucent macOS tints. Because the macOS window is borderless, the behavior also clears the native window's background color and gives each native `NSVisualEffectView` an 8 px rounded `maskImage` that matches the shell; behind-window blur ignores layer clipping
+- `Praxis.Avalonia/Themes/` - acrylic light/dark theme resources. On Windows the shell tints sit over the real acrylic backdrop, so the theme also clears the opaque background of Avalonia's `WindowDrawnDecorations`. On macOS the behavior requests `AcrylicBlur` ahead of the XAML's `Transparent` hint, and the shell uses translucent macOS tints. Because the macOS window is borderless, the behavior also clears the native window's background color and gives each native `NSVisualEffectView` an 8 px rounded `maskImage` that matches the shell; behind-window blur ignores layer clipping. Control colors and shadows are `Praxis*` tokens in the Light and Dark `ThemeDictionaries`; reference them with `DynamicResource`, and define every token in both dictionaries. Launcher-button, suggestion, and status fills come from `Converters/`
 - `Praxis.Avalonia/Services/` - app-local desktop services such as command/default-app execution, macOS Dock icon setup, and file-backed state sync
 - `Praxis.Core/Models/` - UI-independent state models and records
 - `Praxis.Core/Logic/` - pure policy and resolver logic
@@ -131,7 +131,7 @@ dotnet test Praxis.Tests/Praxis.Tests.csproj -c Release --nologo
 - `Praxis.Avalonia/Views/` - Avalonia window と画面
 - `Praxis.Avalonia/Behaviors/` - フレームレスウィンドウのドラッグなどの UI infrastructure behavior
 - `Praxis.Avalonia/Converters/` - Core enum から Avalonia 型への UI 専用変換
-- `Praxis.Avalonia/Themes/` - アクリル風ライト/ダークテーマ。Windows では shell の色味を実際のアクリル背景に重ねるため、Avalonia の `WindowDrawnDecorations` が塗る不透明な背景も透明化する。macOS では behavior が XAML の `Transparent` より先に `AcrylicBlur` を要求し、shell は半透明の macOS 用の色味を使う。macOS のウィンドウは枠なしのため、behavior はネイティブのウィンドウの背景色を透明にし、各 `NSVisualEffectView` に shell と同じ 8 px の角丸の `maskImage` を設定する。背後をぼかす blur はレイヤーの切り抜きを無視するため
+- `Praxis.Avalonia/Themes/` - アクリル風ライト/ダークテーマ。Windows では shell の色味を実際のアクリル背景に重ねるため、Avalonia の `WindowDrawnDecorations` が塗る不透明な背景も透明化する。macOS では behavior が XAML の `Transparent` より先に `AcrylicBlur` を要求し、shell は半透明の macOS 用の色味を使う。macOS のウィンドウは枠なしのため、behavior はネイティブのウィンドウの背景色を透明にし、各 `NSVisualEffectView` に shell と同じ 8 px の角丸の `maskImage` を設定する。背後をぼかす blur はレイヤーの切り抜きを無視するため。コントロールの色と影は Light / Dark の `ThemeDictionaries` にある `Praxis*` トークンで定義し、`DynamicResource` で参照する。トークンは必ず両方の辞書に定義する。ランチャーボタン、候補、ステータスの塗り色は `Converters/` で決める
 - `Praxis.Avalonia/Services/` - コマンド/既定アプリ起動、macOS Dock icon 設定、ファイルベース state sync などの app-local desktop service
 - `Praxis.Core/Models/` - UI 非依存の状態 Model / record
 - `Praxis.Core/Logic/` - 純粋な policy / resolver
