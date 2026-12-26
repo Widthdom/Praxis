@@ -45,12 +45,6 @@ dotnet run --project Praxis.Avalonia/Praxis.Avalonia.csproj
 
 No MAUI workload is required.
 
-### Code Search Rules
-
-Use `cdidx` ([Widthdom/CodeIndex](https://github.com/Widthdom/CodeIndex)) for repository search.
-Follow the MCP instructions and tool descriptions, or the CLI help and diagnostics, provided by `cdidx` itself.
-Do not use shell search or discovery commands for repository search.
-
 ### Cross-Cutting Consistency
 
 - User-visible behavior, platform support, setup steps, or startup changes: update `README.md`, `CHANGELOG.md`, and relevant docs/tests.
@@ -107,12 +101,6 @@ dotnet run --project Praxis.Avalonia/Praxis.Avalonia.csproj
 ```
 
 MAUI workload は不要です。
-
-### コード検索ルール
-
-リポジトリ検索には `cdidx`（[Widthdom/CodeIndex](https://github.com/Widthdom/CodeIndex)）を使ってください。
-具体的な使い方は、`cdidx` 自身が提供する MCP の instructions と tool descriptions、または CLI の help と diagnostics に従ってください。
-リポジトリ検索にはシェルの検索・探索コマンドを使わないでください。
 
 ### 横断的な整合
 
