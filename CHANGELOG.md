@@ -6,6 +6,8 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-27
+
 ### Changed
 - **Refreshed the visual design** — Controls, panels, and dialogs now have softer corners, thin outlines, and light shadows. The palette stays monochrome: focus, selection, and the default Save button stand out through shades of white, gray, and black, and only the status bar uses color. The Dock sits centered on its own shelf, status messages appear in a compact pill, and dialogs dim the window behind them. The editor's copy buttons appear when the pointer is over a field. Commands, shortcuts, and saved button positions are unchanged.
 - **Acrylic (frosted-glass) window background on Windows** — The window now blurs and shows what is behind it, in both light and dark themes. An opaque layer painted by the default Avalonia window decorations had been hiding the acrylic effect. The diagonal sheen that imitated glass was removed on all platforms, including behind dialogs, in favor of flat tints.
@@ -605,6 +607,8 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-27
+
 ### 変更
 - **見た目のデザインを刷新** — コントロール、パネル、ダイアログを、柔らかい角丸、細い輪郭線、軽い影に統一しました。配色はモノトーンのままで、フォーカス、選択、既定の Save ボタンは白・灰・黒の濃淡で際立たせ、色はステータスバーだけに使います。Dock は専用の台座に載って中央に並び、ステータスは小さなカプセルで表示され、ダイアログの表示中は背後のウィンドウが暗くなります。編集画面のコピーボタンは、ポインターを欄に重ねると現れます。コマンド、ショートカット、保存済みのボタン位置は変わりません。
 - **Windows のウィンドウ背景をアクリル(すりガラス)化** — ライト/ダーク両テーマで、ウィンドウの背後がぼけて透けるようになりました。Avalonia 標準のウィンドウ装飾が塗る不透明な層がアクリル効果を隠していました。ガラスを模していた斜めの光沢は、ダイアログの背後も含めて全プラットフォームで取り除き、単色にしました。
@@ -1072,7 +1076,8 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 - 重複 `using` ディレクティブの削除と `using` 順序の正規化
 - `MainViewModel` と各 partial クラスに主要ライフサイクルイベントの `LogInfo` 呼び出しを追加
 
-[Unreleased]: https://github.com/Widthdom/Praxis/compare/v2.0.7...HEAD
+[Unreleased]: https://github.com/Widthdom/Praxis/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/Widthdom/Praxis/compare/v2.0.7...v2.1.0
 [2.0.7]: https://github.com/Widthdom/Praxis/compare/v2.0.6...v2.0.7
 [2.0.6]: https://github.com/Widthdom/Praxis/compare/v2.0.5...v2.0.6
 [2.0.5]: https://github.com/Widthdom/Praxis/compare/v2.0.4...v2.0.5
