@@ -13,6 +13,9 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 ### Removed
 - **Retired the cdidx code-search policy** — Removed the requirement to use `cdidx` and the ban on shell search commands from the AI-agent guidance and workflows, along with the Claude Code `cdidx` MCP registration, the shell-search deny list, and the `.agent_harness` command guard and its hooks. Agents may now use any search tool.
 
+### Security
+- **Updated the bundled SQLite library** — Updated `sqlite-net-pcl` from 1.9.172 to 1.11.285, which replaces the native SQLite library affected by the high-severity advisory [GHSA-2m69-gcr7-jv3q](https://github.com/advisories/GHSA-2m69-gcr7-jv3q) with SQLite 3.53.3. This also clears the `NU1903` build warnings.
+
 ## [2.0.7] - 2026-07-26
 
 ### Changed
@@ -603,6 +606,9 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ### 削除
 - **cdidx コード検索ポリシーを廃止** — AI agent 向けガイドと workflow から `cdidx` の使用義務とシェル検索コマンドの禁止を削除しました。あわせて、Claude Code の `cdidx` MCP 登録、シェル検索の拒否リスト、`.agent_harness` の command guard とそのフックも削除しました。agent は任意の検索ツールを使えます。
+
+### セキュリティ
+- **同梱の SQLite ライブラリを更新** — `sqlite-net-pcl` を 1.9.172 から 1.11.285 へ更新し、重大度「高」の脆弱性 [GHSA-2m69-gcr7-jv3q](https://github.com/advisories/GHSA-2m69-gcr7-jv3q) の影響を受けるネイティブ SQLite ライブラリを SQLite 3.53.3 へ置き換えました。ビルド時の `NU1903` 警告も解消します。
 
 ## [2.0.7] - 2026-07-26
 
