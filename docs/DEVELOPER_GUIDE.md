@@ -28,7 +28,7 @@ This guide describes the current Praxis v2 Avalonia architecture. Test-specific 
 - `Praxis.Avalonia/Views/` - Avalonia windows and user-facing visual surfaces
 - `Praxis.Avalonia/Behaviors/` - UI infrastructure behaviors such as frameless-window drag support
 - `Praxis.Avalonia/Converters/` - UI-only value conversion from Core enum values to Avalonia types
-- `Praxis.Avalonia/Themes/` - acrylic light/dark theme resources. On Windows the shell tints sit over the real acrylic backdrop, so the theme also clears the opaque background of Avalonia's `WindowDrawnDecorations`. On macOS the behavior requests `AcrylicBlur` ahead of the XAML's `Transparent` hint, and the shell uses translucent macOS tints. Because the macOS window is borderless, the behavior also clears the native window's background color and gives each native `NSVisualEffectView` an 8 px rounded `maskImage` that matches the shell; behind-window blur ignores layer clipping. Control colors and shadows are `Praxis*` tokens in the Light and Dark `ThemeDictionaries`; reference them with `DynamicResource`, and define every token in both dictionaries. Launcher-button, suggestion, and status fills come from `Converters/`
+- `Praxis.Avalonia/Themes/` - acrylic light/dark theme resources. On Windows the shell tints sit over the real acrylic backdrop, so the theme also clears the opaque background of Avalonia's `WindowDrawnDecorations`. On macOS the behavior requests `AcrylicBlur` ahead of the XAML's `Transparent` hint, and the shell uses translucent macOS tints. The behavior also clears the native window's background color and gives each native `NSVisualEffectView` an 8 px rounded `maskImage`, because behind-window blur ignores layer clipping. The system rounds and outlines the titled window, so on macOS the shell itself has no corner radius, outline, or highlight. Control colors and shadows are `Praxis*` tokens in the Light and Dark `ThemeDictionaries`; reference them with `DynamicResource`, and define every token in both dictionaries. Launcher-button, suggestion, and status fills come from `Converters/`
 - `Praxis.Avalonia/Services/` - app-local desktop services such as command/default-app execution, macOS Dock icon setup, and file-backed state sync
 - `Praxis.Core/Models/` - UI-independent state models and records
 - `Praxis.Core/Logic/` - pure policy and resolver logic
@@ -44,8 +44,8 @@ Launcher-button editing, drag/multi-select wiring, theme mode switching, and app
 
 The data layer keeps compatibility with existing `praxis.db3` files and also opens an existing `praxis.db` file in the same app data directory. Schema migration currently advances launcher databases to `PRAGMA user_version = 5`.
 
-### macOS Frameless Window Notes
-Praxis v2 uses a frameless Avalonia window with custom caption buttons on macOS. Most of the implementation lives in `Praxis.Avalonia/Behaviors/WindowDragBehavior.cs` and `Praxis.Avalonia/Behaviors/MainWindowInteractionBehavior.cs`, because code-behind must stay free of app-specific logic.
+### macOS Window Notes
+On macOS, Praxis v2 extends its content into the title bar and keeps the system's own close, minimize, and full-screen buttons (`WindowDecorations.Full` with `ExtendClientAreaToDecorationsHint`, set in `ApplyMacWindowChromeHints`); window dragging, double-click maximize, and edge snap are still custom. Most of the implementation lives in `Praxis.Avalonia/Behaviors/WindowDragBehavior.cs` and `Praxis.Avalonia/Behaviors/MainWindowInteractionBehavior.cs`, because code-behind must stay free of app-specific logic.
 
 The current macOS window behavior is the result of several attempted approaches:
 
@@ -63,7 +63,9 @@ The current macOS window behavior is the result of several attempted approaches:
 Implementation rules that came out of this work:
 
 - Do not emulate normal maximization on macOS by writing working-area `Position`, `Width`, and `Height` directly.
-- Keep macOS FullScreen separate from normal maximize. The green caption button enters `WindowState.FullScreen`; title-bar double-click and top-edge snap use normal maximize.
+- Keep macOS FullScreen separate from normal maximize. The system's green button enters `WindowState.FullScreen`; title-bar double-click and top-edge snap use normal maximize.
+- On macOS, clear `WindowDecorationProperties.ElementRole` from title-bar elements (`ClearMacTitleBarRoles`). On a titled window, Avalonia drags and toggles maximize itself on a double-click over a `TitleBar` element, which would run alongside `WindowDragBehavior` and toggle the window twice.
+- Do not capture restore bounds when the window state changes to FullScreen. With the system's green button the window already has the screen's size by then, and macOS restores the previous frame on its own.
 - Before normal maximize, capture restore bounds while the window is still normal.
 - When leaving normal maximize, restore captured bounds explicitly and clear stale restore state. This also applies when Avalonia reports the window as `WindowState.Normal` while its bounds still match the macOS normal-maximized working area.
 - Snap-to-top should only maximize when the pointer is at the top edge. A window that merely still touches the top edge after a resize or drag must not auto-maximize on release.
@@ -131,7 +133,7 @@ dotnet test Praxis.Tests/Praxis.Tests.csproj -c Release --nologo
 - `Praxis.Avalonia/Views/` - Avalonia window と画面
 - `Praxis.Avalonia/Behaviors/` - フレームレスウィンドウのドラッグなどの UI infrastructure behavior
 - `Praxis.Avalonia/Converters/` - Core enum から Avalonia 型への UI 専用変換
-- `Praxis.Avalonia/Themes/` - アクリル風ライト/ダークテーマ。Windows では shell の色味を実際のアクリル背景に重ねるため、Avalonia の `WindowDrawnDecorations` が塗る不透明な背景も透明化する。macOS では behavior が XAML の `Transparent` より先に `AcrylicBlur` を要求し、shell は半透明の macOS 用の色味を使う。macOS のウィンドウは枠なしのため、behavior はネイティブのウィンドウの背景色を透明にし、各 `NSVisualEffectView` に shell と同じ 8 px の角丸の `maskImage` を設定する。背後をぼかす blur はレイヤーの切り抜きを無視するため。コントロールの色と影は Light / Dark の `ThemeDictionaries` にある `Praxis*` トークンで定義し、`DynamicResource` で参照する。トークンは必ず両方の辞書に定義する。ランチャーボタン、候補、ステータスの塗り色は `Converters/` で決める
+- `Praxis.Avalonia/Themes/` - アクリル風ライト/ダークテーマ。Windows では shell の色味を実際のアクリル背景に重ねるため、Avalonia の `WindowDrawnDecorations` が塗る不透明な背景も透明化する。macOS では behavior が XAML の `Transparent` より先に `AcrylicBlur` を要求し、shell は半透明の macOS 用の色味を使う。behavior はネイティブのウィンドウの背景色を透明にし、各 `NSVisualEffectView` に 8 px の角丸の `maskImage` を設定する。背後をぼかす blur はレイヤーの切り抜きを無視するため。タイトルバー付きのウィンドウは角丸と輪郭線をシステムが描くので、macOS では shell 自身の角丸、輪郭線、ハイライトはなくしている。コントロールの色と影は Light / Dark の `ThemeDictionaries` にある `Praxis*` トークンで定義し、`DynamicResource` で参照する。トークンは必ず両方の辞書に定義する。ランチャーボタン、候補、ステータスの塗り色は `Converters/` で決める
 - `Praxis.Avalonia/Services/` - コマンド/既定アプリ起動、macOS Dock icon 設定、ファイルベース state sync などの app-local desktop service
 - `Praxis.Core/Models/` - UI 非依存の状態 Model / record
 - `Praxis.Core/Logic/` - 純粋な policy / resolver
@@ -147,8 +149,8 @@ launcher-button 編集、ドラッグ/複数選択 wiring、テーマモード�
 
 data layer は既存の `praxis.db3` と互換で、同じ app data directory に既存の `praxis.db` がある場合も開きます。現在の schema migration は launcher DB を `PRAGMA user_version = 5` へ進めます。
 
-### macOS フレームレスウィンドウの知見
-Praxis v2 は macOS でフレームレス Avalonia window と独自 caption button を使います。code-behind にアプリ固有ロジックを書かない方針のため、実装の大半は `Praxis.Avalonia/Behaviors/WindowDragBehavior.cs` と `Praxis.Avalonia/Behaviors/MainWindowInteractionBehavior.cs` に置きます。
+### macOS ウィンドウの知見
+macOS の Praxis v2 は、コンテンツをタイトルバーまで広げつつ、閉じる・最小化・フルスクリーンにはシステム標準のボタンを使います(`ApplyMacWindowChromeHints` で `WindowDecorations.Full` と `ExtendClientAreaToDecorationsHint` を設定)。ウィンドウのドラッグ、ダブルクリック最大化、端への snap は引き続き独自実装です。code-behind にアプリ固有ロジックを書かない方針のため、実装の大半は `Praxis.Avalonia/Behaviors/WindowDragBehavior.cs` と `Praxis.Avalonia/Behaviors/MainWindowInteractionBehavior.cs` に置きます。
 
 現在の macOS window 挙動は、次の試行錯誤を経て決めたものです。
 
@@ -166,7 +168,9 @@ Praxis v2 は macOS でフレームレス Avalonia window と独自 caption butt
 この作業から得た実装ルール:
 
 - macOS の通常最大化を、working area の `Position`、`Width`、`Height` 直書きで再現しない。
-- macOS FullScreen と通常最大化は分ける。緑 caption button は `WindowState.FullScreen`、タイトルバーダブルクリックと上辺 snap は通常最大化を使う。
+- macOS FullScreen と通常最大化は分ける。システム標準の緑ボタンは `WindowState.FullScreen`、タイトルバーダブルクリックと上辺 snap は通常最大化を使う。
+- macOS ではタイトルバー要素の `WindowDecorationProperties.ElementRole` を外す(`ClearMacTitleBarRoles`)。タイトルバー付きのウィンドウでは、`TitleBar` 要素上のダブルクリックで Avalonia 自身もドラッグと最大化の切り替えを行うため、`WindowDragBehavior` と二重に切り替わってしまう。
+- window state が FullScreen に変わった時点で復帰用 bounds を保存しない。システム標準の緑ボタンではその時点ですでに画面サイズになっており、元の枠は macOS 自身が復元する。
 - 通常最大化に入る前に、window が通常状態のうちに復帰用 bounds を保存する。
 - 通常最大化から戻るときは、最大化状態を解除したうえで保存済み bounds を明示復元し、古い復帰状態を消す。Avalonia が `WindowState.Normal` と報告していても、bounds が macOS の通常最大化 working area と一致している場合は同じ復元経路を使う。
 - 上辺 snap は pointer が上端にある場合だけ通常最大化する。リサイズやドラッグ後に window の上辺がたまたま画面上端に残っているだけでは、放した瞬間に再最大化してはいけない。

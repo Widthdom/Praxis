@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Chrome;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
@@ -94,7 +95,6 @@ public sealed class MainWindowInteractionBehavior
     private Button? modalSaveButton;
     private Grid? contextMenuOverlay;
     private Grid? editorOverlay;
-    private Button? macMinimizeButton;
     private Button? windowsMaximizeButton;
     private TextBlock? windowsMaximizeGlyph;
     private TextBlock? windowsMaximizeTooltip;
@@ -109,7 +109,6 @@ public sealed class MainWindowInteractionBehavior
     private bool isLauncherDragActive;
     private bool launcherDragMoved;
     private bool isSelectionActive;
-    private bool isEnteringMacFullScreen;
     private bool isMoveDragArmedForSnap;
     private bool isMoveDragInProgress;
     private bool isApplyingEdgeSnap;
@@ -129,9 +128,6 @@ public sealed class MainWindowInteractionBehavior
     private double resizeStartWidth;
     private double resizeStartHeight;
     private double resizeScaling = 1;
-    private PixelPoint? normalPositionBeforeFullScreen;
-    private double? normalWidthBeforeFullScreen;
-    private double? normalHeightBeforeFullScreen;
     private PixelPoint? normalPositionBeforeMaximize;
     private double? normalWidthBeforeMaximize;
     private double? normalHeightBeforeMaximize;
@@ -151,28 +147,6 @@ public sealed class MainWindowInteractionBehavior
 
     public static void SetIsEnabled(Window window, bool value)
         => window.SetValue(IsEnabledProperty, value);
-
-    public static void ToggleMacFullScreen(Window window)
-    {
-        if (!OperatingSystem.IsMacOS())
-        {
-            return;
-        }
-
-        if (window.WindowState == WindowState.FullScreen)
-        {
-            window.WindowState = WindowState.Normal;
-            return;
-        }
-
-        if (window.GetValue(BehaviorInstanceProperty) is not { } behavior)
-        {
-            window.WindowState = WindowState.FullScreen;
-            return;
-        }
-
-        behavior.EnterMacFullScreenAsync();
-    }
 
     public static void NotifyMoveDragStarted(Window window)
     {
@@ -258,6 +232,7 @@ public sealed class MainWindowInteractionBehavior
     {
         ApplyWindowsWindowChromeHints();
         ApplyMacAcrylicHints();
+        ApplyMacWindowChromeHints();
         window.Activated += WindowOnActivated;
         window.Opened += WindowOnOpened;
         window.Closed += WindowOnClosed;
@@ -324,7 +299,6 @@ public sealed class MainWindowInteractionBehavior
         modalSaveButton = window.FindControl<Button>("ModalSaveButton");
         contextMenuOverlay = window.FindControl<Grid>("ContextMenuOverlay");
         editorOverlay = window.FindControl<Grid>("EditorOverlay");
-        macMinimizeButton = window.FindControl<Button>("MacMinimizeButton");
         windowsMaximizeButton = window.FindControl<Button>("WindowsMaximizeButton");
         windowsMaximizeGlyph = window.FindControl<TextBlock>("WindowsMaximizeGlyph");
         windowsMaximizeTooltip = window.FindControl<TextBlock>("WindowsMaximizeTooltip");
@@ -758,14 +732,7 @@ public sealed class MainWindowInteractionBehavior
                 normalHeightBeforeMaximize = window.Height;
             }
 
-            if (oldState == WindowState.Normal
-                && newState == WindowState.FullScreen
-                && normalPositionBeforeFullScreen is null)
-            {
-                normalPositionBeforeFullScreen = window.Position;
-                normalWidthBeforeFullScreen = window.Width;
-                normalHeightBeforeFullScreen = window.Height;
-            }
+            // Full screen needs no restore bounds: macOS restores the frame itself when the system's green button ends it.
 
             UpdateMacMinimizeState();
         }
@@ -923,28 +890,6 @@ public sealed class MainWindowInteractionBehavior
 
         ApplyWindowsContentMargins();
         UpdateWindowsMaximizeCaption();
-
-        if (OperatingSystem.IsMacOS())
-        {
-            if (window.WindowState == WindowState.FullScreen)
-            {
-                return;
-            }
-            else if (normalPositionBeforeFullScreen is { } position
-                     && normalWidthBeforeFullScreen is { } width
-                     && normalHeightBeforeFullScreen is { } height)
-            {
-                RestoreWindowBoundsWithinCurrentScreen(position, width, height);
-                normalPositionBeforeFullScreen = null;
-                normalWidthBeforeFullScreen = null;
-                normalHeightBeforeFullScreen = null;
-            }
-        }
-
-        if (macMinimizeButton is not null && OperatingSystem.IsMacOS())
-        {
-            macMinimizeButton.IsEnabled = window.WindowState != WindowState.FullScreen;
-        }
     }
 
     private void UpdateWindowsMaximizeCaption()
@@ -970,81 +915,6 @@ public sealed class MainWindowInteractionBehavior
             ToolTip.SetTip(windowsMaximizeButton, windowsMaximizeTooltip ?? (object)(isMaximized ? "Restore" : "Maximize"));
         }
     }
-
-    private async void EnterMacFullScreenAsync()
-    {
-        if (isEnteringMacFullScreen)
-        {
-            return;
-        }
-
-        try
-        {
-            isEnteringMacFullScreen = true;
-            if (IsAtMacNormalMaximizedBounds())
-            {
-                normalPositionBeforeFullScreen = macNormalZoomRestoreBounds?.Position ?? window.Position;
-                normalWidthBeforeFullScreen = macNormalZoomRestoreBounds?.Width ?? window.Width;
-                normalHeightBeforeFullScreen = macNormalZoomRestoreBounds?.Height ?? window.Height;
-                macNormalZoomRestoreBounds = null;
-            }
-            else if (window.WindowState == WindowState.Maximized)
-            {
-                normalPositionBeforeFullScreen = normalPositionBeforeMaximize ?? window.Position;
-                normalWidthBeforeFullScreen = normalWidthBeforeMaximize ?? window.Width;
-                normalHeightBeforeFullScreen = normalHeightBeforeMaximize ?? window.Height;
-            }
-            else
-            {
-                normalPositionBeforeFullScreen = window.Position;
-                normalWidthBeforeFullScreen = window.Width;
-                normalHeightBeforeFullScreen = window.Height;
-            }
-
-            await AnimateToCurrentScreenAsync(TimeSpan.FromMilliseconds(220));
-            window.WindowState = WindowState.FullScreen;
-        }
-        finally
-        {
-            isEnteringMacFullScreen = false;
-        }
-    }
-
-    private async Task AnimateToCurrentScreenAsync(TimeSpan duration)
-    {
-        var screen = window.Screens.ScreenFromWindow(window);
-        if (screen is null)
-        {
-            return;
-        }
-
-        var startPosition = window.Position;
-        var startWidth = window.Width;
-        var startHeight = window.Height;
-        var targetPosition = screen.Bounds.Position;
-        var targetWidth = screen.Bounds.Width / screen.Scaling;
-        var targetHeight = screen.Bounds.Height / screen.Scaling;
-        const int frames = 14;
-        var frameDelay = TimeSpan.FromMilliseconds(duration.TotalMilliseconds / frames);
-
-        for (var frame = 1; frame <= frames; frame++)
-        {
-            var progress = frame / (double)frames;
-            var eased = 1 - Math.Pow(1 - progress, 3);
-            window.Position = new PixelPoint(
-                Lerp(startPosition.X, targetPosition.X, eased),
-                Lerp(startPosition.Y, targetPosition.Y, eased));
-            window.Width = Lerp(startWidth, targetWidth, eased);
-            window.Height = Lerp(startHeight, targetHeight, eased);
-            await Task.Delay(frameDelay);
-        }
-    }
-
-    private static int Lerp(int from, int to, double progress)
-        => (int)Math.Round(from + ((to - from) * progress));
-
-    private static double Lerp(double from, double to, double progress)
-        => from + ((to - from) * progress);
 
     private void ObserveModel()
     {
@@ -1088,9 +958,25 @@ public sealed class MainWindowInteractionBehavior
             window.Title = string.Empty;
         }
 
-        window.FindControl<StackPanel>("MacCaptionButtons")!.IsVisible = isMac;
         window.FindControl<Border>("MacTitleBarDragSurface")!.IsVisible = isMac;
+        if (isMac)
+        {
+            ClearMacTitleBarRoles();
+        }
         window.FindControl<StackPanel>("WindowsCaptionButtons")!.IsVisible = !isMac && !isWindows;
+    }
+
+    // On a titled macOS window, Avalonia itself drags and maximizes/restores on a double-click over a TitleBar-role element.
+    // WindowDragBehavior already handles both there, so the two double-click handlers toggled the window twice.
+    private void ClearMacTitleBarRoles()
+    {
+        foreach (var element in window.GetVisualDescendants().OfType<Control>())
+        {
+            if (element.IsSet(WindowDecorationProperties.ElementRoleProperty))
+            {
+                element.ClearValue(WindowDecorationProperties.ElementRoleProperty);
+            }
+        }
     }
 
     private Thickness ResolveShellContentMargin()
@@ -1166,6 +1052,18 @@ public sealed class MainWindowInteractionBehavior
             WindowTransparencyLevel.Blur,
             WindowTransparencyLevel.Transparent,
         ];
+    }
+
+    private void ApplyMacWindowChromeHints()
+    {
+        if (!OperatingSystem.IsMacOS())
+        {
+            return;
+        }
+
+        // A titled window gets the system's own close, minimize, and full-screen buttons; the content still fills the title bar.
+        window.WindowDecorations = WindowDecorations.Full;
+        window.ExtendClientAreaToDecorationsHint = true;
     }
 
     private void ApplyMacRoundedCorners()

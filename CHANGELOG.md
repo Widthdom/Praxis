@@ -8,6 +8,7 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ### Changed
 - **Status messages moved to the title bar** — Status messages now appear in the center of the title bar instead of in a reserved row below the Dock, and the button area gains that space. Long messages are shortened with an ellipsis, so they never overlap the window buttons.
+- **Standard window buttons on macOS** — The close, minimize, and full-screen buttons at the top left of the window are now the system's own red, yellow, and green buttons, so they look and behave like those in other macOS apps. They replace Praxis's gray look-alike buttons, along with those buttons' tooltips.
 
 ### Fixed
 - **White line at the top of the window on Windows** — The light theme no longer draws a thin white line along the top edge of the main window.
@@ -616,6 +617,7 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ### 変更
 - **ステータス通知をタイトルバーへ移動** — ステータス通知を、Dock の下に確保していた専用の行ではなく、タイトルバーの中央に表示するようにしました。空いた分だけボタン配置領域が広がります。長い文言は末尾を「…」で省略し、ウィンドウボタンには重なりません。
+- **macOS のウィンドウボタンを標準に** — ウィンドウ左上の閉じる・最小化・フルスクリーンボタンを、システム標準の赤・黄・緑のボタンにしました。見た目も動きもほかの macOS アプリと同じです。Praxis 独自の灰色のボタンと、そのツールチップは廃止しました。
 
 ### 修正
 - **Windows のウィンドウ上辺の白い線** — ライトテーマで、メインウィンドウの上辺に細い白線が表示されないようにしました。

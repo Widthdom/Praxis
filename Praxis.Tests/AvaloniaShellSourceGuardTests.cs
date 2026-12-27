@@ -29,11 +29,29 @@ public class AvaloniaShellSourceGuardTests
         Assert.Contains("IsTitleBarDoubleClick", ReadRepositoryFile("Praxis.Avalonia", "Behaviors", "WindowDragBehavior.cs"), StringComparison.Ordinal);
         Assert.Contains("e.ClickCount", ReadRepositoryFile("Praxis.Avalonia", "Behaviors", "WindowDragBehavior.cs"), StringComparison.Ordinal);
         Assert.Contains("WindowState.Maximized", ReadRepositoryFile("Praxis.Avalonia", "Behaviors", "WindowDragBehavior.cs"), StringComparison.Ordinal);
-        Assert.Contains("x:Name=\"MacCaptionButtons\"", xaml, StringComparison.Ordinal);
+        Assert.DoesNotContain("x:Name=\"MacCaptionButtons\"", xaml, StringComparison.Ordinal);
         Assert.Contains("x:Name=\"WindowsCaptionButtons\"", xaml, StringComparison.Ordinal);
         Assert.Contains("WindowChromeButtonBehavior.Action=\"Minimize\"", xaml, StringComparison.Ordinal);
         Assert.Contains("WindowChromeButtonBehavior.Action=\"ToggleMaximize\"", xaml, StringComparison.Ordinal);
         Assert.Contains("WindowChromeButtonBehavior.Action=\"Close\"", xaml, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void MainWindow_UsesSystemWindowButtonsOnMac()
+    {
+        var behavior = ReadRepositoryFile("Praxis.Avalonia", "Behaviors", "MainWindowInteractionBehavior.cs").ReplaceLineEndings("\n");
+        var theme = ReadRepositoryFile("Praxis.Avalonia", "Themes", "PseudoAcrylicTheme.axaml");
+
+        Assert.Contains("ApplyMacWindowChromeHints();", behavior, StringComparison.Ordinal);
+        var start = behavior.IndexOf("private void ApplyMacWindowChromeHints()", StringComparison.Ordinal);
+        Assert.True(start >= 0);
+        var method = behavior[start..behavior.IndexOf("\n    }\n", start, StringComparison.Ordinal)];
+        Assert.Contains("window.WindowDecorations = WindowDecorations.Full;", method, StringComparison.Ordinal);
+        Assert.Contains("window.ExtendClientAreaToDecorationsHint = true;", method, StringComparison.Ordinal);
+        Assert.DoesNotContain("MacMinimizeButton", behavior, StringComparison.Ordinal);
+        Assert.Contains("ClearMacTitleBarRoles();", behavior, StringComparison.Ordinal);
+        Assert.Contains("element.ClearValue(WindowDecorationProperties.ElementRoleProperty);", behavior, StringComparison.Ordinal);
+        Assert.DoesNotContain("praxis-traffic", theme, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -141,11 +159,11 @@ public class AvaloniaShellSourceGuardTests
         Assert.Contains("Property=\"Margin\" Value=\"150,0\"", style, StringComparison.Ordinal);
         Assert.DoesNotContain("statusBar.Margin", behavior, StringComparison.Ordinal);
 
-        // macOS keeps an 18px (10px in full screen) shell margin above the title row; the pill reaches into it to center vertically.
+        // macOS keeps an 18px (10px in full screen) shell margin above the title row; the pill reaches into it to center on the system window buttons.
         var macStart = theme.IndexOf("Selector=\"Window.macos Border.praxis-status-bar\"", StringComparison.Ordinal);
         Assert.True(macStart >= 0);
         var macStyle = theme[macStart..theme.IndexOf("</Style>", macStart, StringComparison.Ordinal)];
-        Assert.Contains("Property=\"Margin\" Value=\"150,-18,150,0\"", macStyle, StringComparison.Ordinal);
+        Assert.Contains("Property=\"Margin\" Value=\"150,-18,150,14\"", macStyle, StringComparison.Ordinal);
         var macFullScreenStart = theme.IndexOf("Selector=\"Window.macos.fullscreen Border.praxis-status-bar\"", StringComparison.Ordinal);
         Assert.True(macFullScreenStart >= 0);
         var macFullScreenStyle = theme[macFullScreenStart..theme.IndexOf("</Style>", macFullScreenStart, StringComparison.Ordinal)];
