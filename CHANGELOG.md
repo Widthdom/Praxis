@@ -6,6 +6,8 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-27
+
 ### Changed
 - **Status messages moved to the title bar** — Status messages now appear in the center of the title bar instead of in a reserved row below the Dock, and the button area gains that space. Long messages are shortened with an ellipsis, so they never overlap the window buttons.
 - **Stronger status colors in the light theme** — The green, red, and amber backgrounds of status messages are more vivid in the light theme, so success, error, and busy states are easier to tell apart.
@@ -617,6 +619,8 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-27
+
 ### 変更
 - **ステータス通知をタイトルバーへ移動** — ステータス通知を、Dock の下に確保していた専用の行ではなく、タイトルバーの中央に表示するようにしました。空いた分だけボタン配置領域が広がります。長い文言は末尾を「…」で省略し、ウィンドウボタンには重なりません。
 - **ライトテーマのステータス色を鮮やかに** — ライトテーマで、ステータス通知の緑・赤・黄の背景色を鮮やかにしました。成功・エラー・処理中を見分けやすくなります。
@@ -1096,7 +1100,8 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 - 重複 `using` ディレクティブの削除と `using` 順序の正規化
 - `MainViewModel` と各 partial クラスに主要ライフサイクルイベントの `LogInfo` 呼び出しを追加
 
-[Unreleased]: https://github.com/Widthdom/Praxis/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/Widthdom/Praxis/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/Widthdom/Praxis/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/Widthdom/Praxis/compare/v2.0.7...v2.1.0
 [2.0.7]: https://github.com/Widthdom/Praxis/compare/v2.0.6...v2.0.7
 [2.0.6]: https://github.com/Widthdom/Praxis/compare/v2.0.5...v2.0.6
