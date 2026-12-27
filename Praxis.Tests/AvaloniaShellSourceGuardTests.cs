@@ -222,6 +222,23 @@ public class AvaloniaShellSourceGuardTests
     }
 
     [Fact]
+    public void AvaloniaTheme_ClearsLightTopHighlightOnWindows()
+    {
+        var theme = ReadRepositoryFile("Praxis.Avalonia", "Themes", "PseudoAcrylicTheme.axaml").ReplaceLineEndings("\n");
+        var lightStart = theme.IndexOf("<Style Selector=\"Window.light Border.praxis-shell\">", StringComparison.Ordinal);
+        var windowsLightStart = theme.IndexOf("<Style Selector=\"Window.windows.light Border.praxis-shell\">", StringComparison.Ordinal);
+
+        // The Windows style must come later to override the highlight from Window.light.
+        Assert.True(lightStart >= 0);
+        Assert.True(windowsLightStart > lightStart);
+        var windowsLightEnd = theme.IndexOf("</Style>", windowsLightStart, StringComparison.Ordinal);
+        Assert.Contains(
+            "<Setter Property=\"BoxShadow\" Value=\"0 0 0 0 Transparent\" />",
+            theme[windowsLightStart..windowsLightEnd],
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void AvaloniaTheme_RequestsMacAcrylicBackdropWithTranslucentShellTints()
     {
         var theme = ReadRepositoryFile("Praxis.Avalonia", "Themes", "PseudoAcrylicTheme.axaml").ReplaceLineEndings("\n");

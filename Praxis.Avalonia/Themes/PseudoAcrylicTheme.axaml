@@ -138,6 +138,8 @@
 
   <Style Selector="Window.windows.light Border.praxis-shell">
     <Setter Property="Background" Value="{StaticResource PraxisWindowsLightShellBackground}" />
+    <!-- Window.light adds a top highlight, which shows as a white line on the borderless Windows shell. -->
+    <Setter Property="BoxShadow" Value="0 0 0 0 Transparent" />
   </Style>
 
   <Style Selector="Window.macos Border.praxis-shell">
