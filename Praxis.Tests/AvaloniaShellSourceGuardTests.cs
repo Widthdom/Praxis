@@ -137,6 +137,18 @@ public class AvaloniaShellSourceGuardTests
     }
 
     [Fact]
+    public void App_RestoresSavedThemeBeforeCreatingMainWindow()
+    {
+        var app = ReadRepositoryFile("Praxis.Avalonia", "App.axaml.cs");
+
+        var load = app.IndexOf("Task.Run(viewModel.LoadThemeAsync)", StringComparison.Ordinal);
+        var apply = app.IndexOf("RequestedThemeVariant = ToThemeVariant(viewModel.SelectedTheme);", StringComparison.Ordinal);
+        var create = app.IndexOf("new MainWindow", StringComparison.Ordinal);
+        Assert.True(load >= 0);
+        Assert.InRange(apply, load, create);
+    }
+
+    [Fact]
     public void StatusBar_StaysInTitleBarClearOfWindowButtons()
     {
         var xaml = ReadRepositoryFile("Praxis.Avalonia", "Views", "MainWindow.axaml");

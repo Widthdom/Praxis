@@ -8,6 +8,7 @@ public sealed class InMemoryLauncherButtonRepository : ILauncherButtonRepository
     private readonly List<LauncherButtonRecord> buttons = [];
     private readonly List<LaunchLogEntry> launchLogs = [];
     private List<Guid> dockButtonIds = [];
+    private ThemeMode theme = ThemeMode.System;
 
     public Task InitializeAsync(CancellationToken cancellationToken = default)
         => Task.CompletedTask;
@@ -99,6 +100,15 @@ public sealed class InMemoryLauncherButtonRepository : ILauncherButtonRepository
     public Task SetDockButtonIdsAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken = default)
     {
         dockButtonIds = DockOrderValueCodec.Parse(DockOrderValueCodec.Serialize(ids)).ToList();
+        return Task.CompletedTask;
+    }
+
+    public Task<ThemeMode> GetThemeAsync(CancellationToken cancellationToken = default)
+        => Task.FromResult(theme);
+
+    public Task SetThemeAsync(ThemeMode mode, CancellationToken cancellationToken = default)
+    {
+        theme = ThemeModeParser.NormalizeOrDefault(mode);
         return Task.CompletedTask;
     }
 }

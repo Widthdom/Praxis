@@ -25,4 +25,8 @@ public interface ILauncherButtonRepository
     Task<IReadOnlyList<Guid>> GetDockButtonIdsAsync(CancellationToken cancellationToken = default);
 
     Task SetDockButtonIdsAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken = default);
+
+    Task<ThemeMode> GetThemeAsync(CancellationToken cancellationToken = default);
+
+    Task SetThemeAsync(ThemeMode mode, CancellationToken cancellationToken = default);
 }

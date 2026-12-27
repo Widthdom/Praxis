@@ -10,6 +10,7 @@ namespace Praxis.Data.Repositories;
 public sealed class SqliteLauncherButtonRepository : ILauncherButtonRepository, IAsyncDisposable
 {
     private const string DockOrderKey = "dock_order";
+    private const string ThemeKey = "theme";
 
     private readonly SemaphoreSlim gate = new(1, 1);
     private readonly AppStoragePathProvider storagePathProvider;
@@ -230,6 +231,39 @@ public sealed class SqliteLauncherButtonRepository : ILauncherButtonRepository, 
         {
             await InitializeCoreAsync();
             await SetDockButtonIdsCoreAsync(ids);
+        }
+        finally
+        {
+            gate.Release();
+        }
+    }
+
+    public async Task<ThemeMode> GetThemeAsync(CancellationToken cancellationToken = default)
+    {
+        await gate.WaitAsync(cancellationToken);
+        try
+        {
+            await InitializeCoreAsync();
+            var setting = await Connection.FindAsync<AppSettingEntity>(ThemeKey);
+            return ThemeModeParser.ParseOrDefault(setting?.Value);
+        }
+        finally
+        {
+            gate.Release();
+        }
+    }
+
+    public async Task SetThemeAsync(ThemeMode mode, CancellationToken cancellationToken = default)
+    {
+        await gate.WaitAsync(cancellationToken);
+        try
+        {
+            await InitializeCoreAsync();
+            await Connection.InsertOrReplaceAsync(new AppSettingEntity
+            {
+                Key = ThemeKey,
+                Value = ThemeModeParser.NormalizeOrDefault(mode).ToString(),
+            });
         }
         finally
         {
