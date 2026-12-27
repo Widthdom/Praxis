@@ -2385,19 +2385,8 @@ public sealed class MainWindowInteractionBehavior
 
     private void ApplyTheme(ThemeMode mode)
     {
+        // App sets RequestedThemeVariant when the command changes SelectedTheme.
         ViewModel?.ApplyThemeCommand.Execute(mode);
-        if (Application.Current is null)
-        {
-            SyncWindowThemeClasses(mode);
-            return;
-        }
-
-        Application.Current.RequestedThemeVariant = mode switch
-        {
-            ThemeMode.Light => ThemeVariant.Light,
-            ThemeMode.Dark => ThemeVariant.Dark,
-            _ => ThemeVariant.Default,
-        };
         SyncWindowThemeClasses(mode);
         Dispatcher.UIThread.Post(() => SyncWindowThemeClasses(mode), DispatcherPriority.Background);
     }

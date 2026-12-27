@@ -22,7 +22,7 @@ dotnet build Praxis.slnx -c Debug --nologo
 ### Current Coverage Focus
 - `Praxis.Core/Logic`: UI-independent policies and resolvers.
 - `Praxis.Core/Models`: v2 Model-owned state, editor conflict handling, external reload behavior, and service contracts.
-- `Praxis.Data`: storage path selection, `praxis.db3` / `praxis.db` compatibility, SQLite schema migration, v2 launcher field persistence, Dock order, and launch logs.
+- `Praxis.Data`: storage path selection, `praxis.db3` / `praxis.db` compatibility, SQLite schema migration, v2 launcher field persistence, Dock order, the selected theme (including values saved by v1), and launch logs.
 - `Praxis.Avalonia`: source guards for direct XAML loading, caption-button wiring, embedded icons, and app-local services that are otherwise hard to cover without UI automation.
 - `.github/workflows`: CI/delivery guards for Avalonia builds and coverage artifacts.
 
@@ -50,7 +50,7 @@ dotnet build Praxis.slnx -c Debug --nologo
 ### 現在のカバレッジ方針
 - `Praxis.Core/Logic`: UI 非依存の policy / resolver。
 - `Praxis.Core/Models`: v2 の Model 所有状態、editor conflict 処理、外部変更 reload、service contract。
-- `Praxis.Data`: 保存先選択、`praxis.db3` / `praxis.db` 互換、SQLite schema migration、v2 launcher field 永続化、Dock 順、launch log。
+- `Praxis.Data`: 保存先選択、`praxis.db3` / `praxis.db` 互換、SQLite schema migration、v2 launcher field 永続化、Dock 順、選択中のテーマ（v1 で保存した値を含む）、launch log。
 - `Praxis.Avalonia`: direct XAML loading、caption button wiring、embedded icon、UI automation なしでは扱いにくい app-local service の source guard。
 - `.github/workflows`: Avalonia build と coverage artifact の workflow guard。
 

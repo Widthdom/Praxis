@@ -18,7 +18,7 @@ Praxis v2 is an Avalonia desktop launcher migration. The app uses strict-MVVM Co
 
 On Windows, the shell embeds the Inter typeface for consistent Latin UI typography and falls back to `Yu Gothic UI` or `Meiryo` for characters Inter does not cover. macOS and Linux keep their platform font stacks.
 
-The former .NET MAUI app project has been removed. Existing v1 launcher databases remain readable through the shared data layer: v2 uses the existing `praxis.db3` file when present, also accepts an existing `praxis.db`, and migrates launcher-button schema to version 5. Theme mode switching is available in the Avalonia shell; persisted theme settings and runtime error-log writes remain migration follow-up work.
+The former .NET MAUI app project has been removed. Existing v1 launcher databases remain readable through the shared data layer: v2 uses the existing `praxis.db3` file when present, also accepts an existing `praxis.db`, and migrates launcher-button schema to version 5. The Avalonia shell saves the selected theme mode and restores it at the next startup, including a theme saved by v1. Runtime error-log writes remain migration follow-up work.
 
 ## Supported Platforms
 - Windows: Avalonia desktop on .NET 10
@@ -79,7 +79,7 @@ Praxis v2 は Avalonia へのデスクトップランチャー移行版です。
 
 Windows では英数字 UI の typography を揃えるため、shell に Inter typeface を埋め込みます。Inter が持たない文字は `Yu Gothic UI` または `Meiryo` へ fallback します。macOS と Linux はそれぞれの platform font stack を維持します。
 
-旧 .NET MAUI アプリプロジェクトは削除済みです。既存 v1 の launcher DB は共有 data layer から読み込めます。v2 は既存の `praxis.db3` を優先し、既存の `praxis.db` も受け入れ、launcher button schema を version 5 へ移行します。Avalonia shell ではテーマモード切り替えを利用できます。テーマ設定の永続化と runtime error-log 書き込みは今後の移行対象です。
+旧 .NET MAUI アプリプロジェクトは削除済みです。既存 v1 の launcher DB は共有 data layer から読み込めます。v2 は既存の `praxis.db3` を優先し、既存の `praxis.db` も受け入れ、launcher button schema を version 5 へ移行します。Avalonia shell は選択したテーマモードを保存し、次回起動時に復元します。v1 で保存したテーマも引き継ぎます。runtime error-log 書き込みは今後の移行対象です。
 
 ## 対応プラットフォーム
 - Windows: .NET 10 上の Avalonia desktop

@@ -187,6 +187,61 @@ public class SqliteLauncherButtonRepositoryTests
     }
 
     [Fact]
+    public async Task Theme_IsPersistedAcrossRepositoryInstances()
+    {
+        var databasePath = Path.Combine(Path.GetTempPath(), $"praxis-{Guid.NewGuid():N}.db3");
+        try
+        {
+            await using (var repository = new SqliteLauncherButtonRepository(databasePath))
+            {
+                Assert.Equal(ThemeMode.System, await repository.GetThemeAsync());
+                await repository.SetThemeAsync(ThemeMode.Light);
+            }
+
+            await using (var repository = new SqliteLauncherButtonRepository(databasePath))
+            {
+                Assert.Equal(ThemeMode.Light, await repository.GetThemeAsync());
+                await repository.SetThemeAsync((ThemeMode)99);
+                Assert.Equal(ThemeMode.System, await repository.GetThemeAsync());
+            }
+        }
+        finally
+        {
+            if (File.Exists(databasePath))
+            {
+                File.Delete(databasePath);
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData("Dark", ThemeMode.Dark)]
+    [InlineData("Light", ThemeMode.Light)]
+    [InlineData("unknown", ThemeMode.System)]
+    public async Task GetThemeAsync_ReadsThemeSavedByV1(string storedValue, ThemeMode expected)
+    {
+        var databasePath = Path.Combine(Path.GetTempPath(), $"praxis-{Guid.NewGuid():N}.db3");
+        try
+        {
+            await CreateLegacyV4DatabaseAsync(databasePath);
+            var connection = new SQLiteAsyncConnection(databasePath);
+            await connection.ExecuteAsync("INSERT INTO AppSettingEntity (Key, Value) VALUES ('theme', ?);", storedValue);
+            await connection.CloseAsync();
+
+            await using var repository = new SqliteLauncherButtonRepository(databasePath);
+
+            Assert.Equal(expected, await repository.GetThemeAsync());
+        }
+        finally
+        {
+            if (File.Exists(databasePath))
+            {
+                File.Delete(databasePath);
+            }
+        }
+    }
+
+    [Fact]
     public async Task DeleteButtonAsync_RemovesButtonAndDockReference()
     {
         var databasePath = Path.Combine(Path.GetTempPath(), $"praxis-{Guid.NewGuid():N}.db3");

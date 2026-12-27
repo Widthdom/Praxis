@@ -577,6 +577,64 @@ public class MainModelTests
         Assert.Equal(LauncherStatusKind.Success, model.Status.Kind);
     }
 
+    [Theory]
+    [InlineData(ThemeMode.Light)]
+    [InlineData(ThemeMode.Dark)]
+    [InlineData(ThemeMode.System)]
+    public async Task ApplyThemeAsync_IsRestoredByNextModel(ThemeMode mode)
+    {
+        var repository = new InMemoryLauncherButtonRepository();
+        await repository.SetThemeAsync(mode == ThemeMode.Dark ? ThemeMode.Light : ThemeMode.Dark);
+        var notifier = new RecordingStateSyncNotifier();
+        var model = new MainModel(new StubLauncherExecutionService(), repository, notifier);
+
+        await model.ApplyThemeAsync(mode);
+
+        Assert.Equal(mode, model.SelectedTheme);
+        Assert.Equal(LauncherStatusKind.Success, model.Status.Kind);
+        Assert.Equal(1, notifier.NotifyCount);
+
+        var restarted = new MainModel(new StubLauncherExecutionService(), repository);
+        await restarted.LoadThemeAsync();
+        Assert.Equal(mode, restarted.SelectedTheme);
+    }
+
+    [Fact]
+    public async Task ReloadFromExternalChangeAsync_FollowsThemeFromAnotherWindow()
+    {
+        var repository = new InMemoryLauncherButtonRepository();
+        var model = new MainModel(new StubLauncherExecutionService(), repository);
+        await repository.SetThemeAsync(ThemeMode.Light);
+
+        await model.ReloadFromExternalChangeAsync();
+
+        Assert.Equal(ThemeMode.Light, model.SelectedTheme);
+    }
+
+    [Fact]
+    public async Task ThemeStorageFailure_KeepsChosenThemeAndReportsSaveError()
+    {
+        // A directory is not a valid database file, so every repository call fails.
+        var directory = Directory.CreateTempSubdirectory("praxis-theme-");
+        try
+        {
+            await using var repository = new Praxis.Data.Repositories.SqliteLauncherButtonRepository(directory.FullName);
+            var model = new MainModel(new StubLauncherExecutionService(), repository);
+
+            await model.LoadThemeAsync();
+            Assert.Equal(ThemeMode.System, model.SelectedTheme);
+
+            await model.ApplyThemeAsync(ThemeMode.Light);
+            Assert.Equal(ThemeMode.Light, model.SelectedTheme);
+            Assert.Equal(LauncherStatusKind.Error, model.Status.Kind);
+            Assert.StartsWith("Theme save failed:", model.Status.Message, StringComparison.Ordinal);
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
     [Fact]
     public async Task UndoAsync_RevertsSavedAdd()
     {

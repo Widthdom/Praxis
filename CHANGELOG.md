@@ -14,6 +14,7 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 ### Fixed
 - **White line at the top of the window on Windows** — The light theme no longer draws a thin white line along the top edge of the main window.
 - **Repeated status messages disappearing early** — Each status message now stays for its full display time (5 seconds for errors, 2 seconds for others), even when it follows another message or repeats the same one.
+- **Theme not kept after a restart** — v1 remembered the selected theme, but that was lost in 2.0.0 when Praxis moved from .NET MAUI to Avalonia: a theme chosen in v2 lasted only until the app closed, and every start went back to the System theme. Praxis again saves the theme chosen with `Ctrl+Shift+L`, `Ctrl+Shift+D`, or `Ctrl+Shift+H` (`Command` instead of `Ctrl` on macOS) and starts in it next time. As in v1, other open Praxis windows switch to it too. If the database still holds a theme saved by v1, that theme is used the first time you start this version.
 
 ## [2.1.0] - 2026-12-27
 
@@ -624,6 +625,7 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 ### 修正
 - **Windows のウィンドウ上辺の白い線** — ライトテーマで、メインウィンドウの上辺に細い白線が表示されないようにしました。
 - **続けて出たステータス通知が早く消える問題** — 直前の通知に続けて出た場合や同じ内容が繰り返された場合も、各通知が本来の表示時間（エラーは 5 秒、それ以外は 2 秒）だけ表示されるようにしました。
+- **再起動するとテーマが元に戻る問題** — v1 は選んだテーマを記憶していましたが、.NET MAUI から Avalonia へ移行した 2.0.0 でこの機能が失われていました。v2 で選んだテーマはアプリを終了するまでしか有効でなく、起動のたびに System テーマへ戻っていました。再び、`Ctrl+Shift+L`、`Ctrl+Shift+D`、`Ctrl+Shift+H`（macOS では `Ctrl` の代わりに `Command`）で選んだテーマを保存し、次回はそのテーマで起動するようにしました。v1 と同じく、開いているほかの Praxis ウィンドウにも反映されます。v1 で保存したテーマが DB に残っている場合、このバージョンの初回起動ではそのテーマになります。
 
 ## [2.1.0] - 2026-12-27
 

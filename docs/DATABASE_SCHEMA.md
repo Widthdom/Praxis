@@ -2,7 +2,7 @@
 
 ## English
 
-Praxis v2 uses `Praxis.Data` for SQLite persistence. The Avalonia runtime currently loads and saves launcher buttons, persists recent Dock order, and writes launch logs through `SqliteLauncherButtonRepository`. Cross-window launcher-button sync uses a sidecar `buttons.sync` signal file through `FileStateSyncNotifier`; that file is not part of the SQLite schema. Persisted theme settings and runtime error-log writes are still migration follow-up work.
+Praxis v2 uses `Praxis.Data` for SQLite persistence. The Avalonia runtime currently loads and saves launcher buttons, persists recent Dock order and the selected theme, and writes launch logs through `SqliteLauncherButtonRepository`. Cross-window launcher-button sync uses a sidecar `buttons.sync` signal file through `FileStateSyncNotifier`; that file is not part of the SQLite schema. Runtime error-log writes are still migration follow-up work.
 
 ### Storage Path
 
@@ -42,11 +42,11 @@ Migration history:
 - `SortOrder` integer, default `0`
 - `CreatedAtUtc`, `UpdatedAtUtc` datetime
 
-`LaunchLogEntity` is used for command/button execution records. `AppSettingEntity` currently stores Dock order under `dock_order`. `ErrorLogEntity` keeps the v1 table and column names for compatibility and will be wired back into runtime error logging in a later migration slice.
+`LaunchLogEntity` is used for command/button execution records. `AppSettingEntity` stores Dock order under `dock_order` and the selected theme under `theme`. The theme value is `System`, `Light`, or `Dark`; a missing or unrecognized value is read as `System`. The key and values are the same as in v1, so a theme saved by v1 is restored. `ErrorLogEntity` keeps the v1 table and column names for compatibility and will be wired back into runtime error logging in a later migration slice.
 
 ## 日本語
 
-Praxis v2 は SQLite 永続化に `Praxis.Data` を使います。Avalonia runtime は現在 `SqliteLauncherButtonRepository` 経由で launcher button を読み書きし、最近使った Dock 順を保存し、launch log を書き込みます。複数ウィンドウ間の launcher-button 同期は、`FileStateSyncNotifier` が sidecar の `buttons.sync` signal file を使います。このファイルは SQLite schema には含まれません。テーマ設定の永続化と runtime error-log 書き込みは今後の移植対象です。
+Praxis v2 は SQLite 永続化に `Praxis.Data` を使います。Avalonia runtime は現在 `SqliteLauncherButtonRepository` 経由で launcher button を読み書きし、最近使った Dock 順と選択中のテーマを保存し、launch log を書き込みます。複数ウィンドウ間の launcher-button 同期は、`FileStateSyncNotifier` が sidecar の `buttons.sync` signal file を使います。このファイルは SQLite schema には含まれません。runtime error-log 書き込みは今後の移植対象です。
 
 ### 保存先
 
@@ -86,4 +86,4 @@ Migration 履歴:
 - `SortOrder` integer、default `0`
 - `CreatedAtUtc`、`UpdatedAtUtc` datetime
 
-`LaunchLogEntity` は command/button 実行履歴に使います。`AppSettingEntity` は現在 `dock_order` として Dock 順を保存します。`ErrorLogEntity` は v1 の table 名と column 名を維持しており、runtime error logging への再接続は後続の migration slice で行います。
+`LaunchLogEntity` は command/button 実行履歴に使います。`AppSettingEntity` は `dock_order` に Dock 順を、`theme` に選択中のテーマを保存します。テーマの値は `System`、`Light`、`Dark` のいずれかで、値がない場合や認識できない場合は `System` として読み込みます。キーと値は v1 と同じなので、v1 で保存したテーマも復元されます。`ErrorLogEntity` は v1 の table 名と column 名を維持しており、runtime error logging への再接続は後続の migration slice で行います。

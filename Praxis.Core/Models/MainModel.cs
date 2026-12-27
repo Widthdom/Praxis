@@ -74,6 +74,7 @@ public partial class MainModel : ObservableObject
     private bool editorCreatesNewButton;
     private bool pendingExternalReload;
     private int externalReloadInProgress;
+    private int themeRevision;
     private EditorConflictContext? pendingConflict;
 
     public MainModel(
@@ -722,11 +723,43 @@ public partial class MainModel : ObservableObject
         }
     }
 
-    public void ApplyTheme(ThemeMode mode)
+    /// <summary>
+    /// Restores the saved theme. A read failure is not fatal and keeps the current theme.
+    /// </summary>
+    public async Task LoadThemeAsync(CancellationToken cancellationToken = default)
     {
+        var revision = themeRevision;
+        try
+        {
+            var saved = await repository.GetThemeAsync(cancellationToken);
+
+            // A theme chosen while the read was in progress is newer than the value read.
+            if (revision == themeRevision)
+            {
+                SelectedTheme = saved;
+            }
+        }
+        catch
+        {
+        }
+    }
+
+    public async Task ApplyThemeAsync(ThemeMode mode, CancellationToken cancellationToken = default)
+    {
+        themeRevision++;
         SelectedTheme = mode;
         Status.Set(LauncherStatusKind.Success, $"Theme: {mode}");
-        _ = TryNotifyButtonsChangedAsync();
+        try
+        {
+            await repository.SetThemeAsync(mode, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            Status.Set(LauncherStatusKind.Error, $"Theme save failed: {ex.Message}");
+            return;
+        }
+
+        await TryNotifyButtonsChangedAsync(cancellationToken);
     }
 
     public async Task UndoAsync(CancellationToken cancellationToken = default)
@@ -786,6 +819,7 @@ public partial class MainModel : ObservableObject
 
         try
         {
+            await LoadThemeAsync(cancellationToken);
             var records = await repository.ReloadButtonsAsync(cancellationToken);
             Buttons.Clear();
             foreach (var record in records)

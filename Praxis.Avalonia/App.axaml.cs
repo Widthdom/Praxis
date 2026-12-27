@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Praxis.Avalonia.Services;
 using Praxis.Avalonia.ViewModels;
@@ -24,6 +25,19 @@ public partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var viewModel = CreateMainWindowViewModel();
+
+            // Restore the theme before the window exists, so it never appears in the wrong theme.
+            // Task.Run keeps the awaits off the UI thread, which is blocked here.
+            Task.Run(viewModel.LoadThemeAsync).GetAwaiter().GetResult();
+            RequestedThemeVariant = ToThemeVariant(viewModel.SelectedTheme);
+            viewModel.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(MainWindowViewModel.SelectedTheme))
+                {
+                    RequestedThemeVariant = ToThemeVariant(viewModel.SelectedTheme);
+                }
+            };
+
             desktop.MainWindow = new MainWindow
             {
                 DataContext = viewModel,
@@ -33,6 +47,14 @@ public partial class App : Application
 
         base.OnFrameworkInitializationCompleted();
     }
+
+    private static ThemeVariant ToThemeVariant(ThemeMode mode)
+        => mode switch
+        {
+            ThemeMode.Light => ThemeVariant.Light,
+            ThemeMode.Dark => ThemeVariant.Dark,
+            _ => ThemeVariant.Default,
+        };
 
     private static MainWindowViewModel CreateMainWindowViewModel()
     {

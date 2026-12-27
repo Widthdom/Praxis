@@ -48,7 +48,7 @@ public sealed class MainWindowViewModel : ObservableObject
         SaveEditorCommand = new AsyncRelayCommand(Model.SaveEditorAsync);
         UndoCommand = new AsyncRelayCommand(Model.UndoAsync);
         RedoCommand = new AsyncRelayCommand(Model.RedoAsync);
-        ApplyThemeCommand = new RelayCommand<ThemeMode>(Model.ApplyTheme);
+        ApplyThemeCommand = new AsyncRelayCommand<ThemeMode>(mode => Model.ApplyThemeAsync(mode));
         ReloadConflictCommand = new RelayCommand(Model.ReloadConflict);
         OverwriteConflictCommand = new RelayCommand(Model.OverwriteConflict);
         CancelConflictCommand = new RelayCommand(Model.CancelConflict);
@@ -150,7 +150,7 @@ public sealed class MainWindowViewModel : ObservableObject
 
     public IAsyncRelayCommand RedoCommand { get; }
 
-    public IRelayCommand<ThemeMode> ApplyThemeCommand { get; }
+    public IAsyncRelayCommand<ThemeMode> ApplyThemeCommand { get; }
 
     public IRelayCommand ReloadConflictCommand { get; }
 
@@ -160,6 +160,9 @@ public sealed class MainWindowViewModel : ObservableObject
 
     public Task InitializeAsync()
         => InitializeCommand.ExecuteAsync(null);
+
+    public Task LoadThemeAsync()
+        => Model.LoadThemeAsync();
 
     public void UpdatePlacementViewport(double scrollX, double scrollY, double width, double height)
         => Model.UpdateViewport(scrollX, scrollY, width, height);
