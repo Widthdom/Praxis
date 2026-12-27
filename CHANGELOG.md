@@ -8,6 +8,7 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ### Fixed
 - **White line at the top of the window on Windows** — The light theme no longer draws a thin white line along the top edge of the main window.
+- **Repeated status messages disappearing early** — Each status message now stays for its full display time (5 seconds for errors, 2 seconds for others), even when it follows another message or repeats the same one.
 
 ## [2.1.0] - 2026-12-27
 
@@ -612,6 +613,7 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ### 修正
 - **Windows のウィンドウ上辺の白い線** — ライトテーマで、メインウィンドウの上辺に細い白線が表示されないようにしました。
+- **続けて出たステータス通知が早く消える問題** — 直前の通知に続けて出た場合や同じ内容が繰り返された場合も、各通知が本来の表示時間（エラーは 5 秒、それ以外は 2 秒）だけ表示されるようにしました。
 
 ## [2.1.0] - 2026-12-27
 

@@ -2545,7 +2545,7 @@ public sealed class MainWindowInteractionBehavior
 
     private void StatusOnPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName != nameof(StatusModel.IsVisible) && e.PropertyName != nameof(StatusModel.Kind))
+        if (e.PropertyName != nameof(StatusModel.Revision))
         {
             return;
         }
@@ -2556,6 +2556,8 @@ public sealed class MainWindowInteractionBehavior
             return;
         }
 
+        // Also cancels a fade-out in progress, which would otherwise dismiss this newer status.
+        statusDismissTimer?.Stop();
         if (statusBar is not null)
         {
             statusBar.Opacity = 1;
@@ -2566,7 +2568,6 @@ public sealed class MainWindowInteractionBehavior
             return;
         }
 
-        statusDismissTimer?.Stop();
         statusDismissTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(status.Kind == LauncherStatusKind.Error ? 5 : 2) };
         statusDismissTimer.Tick += (_, _) =>
         {
@@ -2576,13 +2577,13 @@ public sealed class MainWindowInteractionBehavior
                 statusBar.Opacity = 0;
             }
 
-            var dismissTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(275) };
-            dismissTimer.Tick += (_, _) =>
+            statusDismissTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(275) };
+            statusDismissTimer.Tick += (_, _) =>
             {
-                dismissTimer.Stop();
+                statusDismissTimer?.Stop();
                 status.Dismiss();
             };
-            dismissTimer.Start();
+            statusDismissTimer.Start();
         };
         statusDismissTimer.Start();
     }
