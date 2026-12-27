@@ -595,6 +595,15 @@
     <Setter Property="ClipToBounds" Value="True" />
   </Style>
 
+  <!-- On macOS the title row starts below the shell's top margin; reach into that margin so the pill centers between the window top and the input row. -->
+  <Style Selector="Window.macos Border.praxis-status-bar">
+    <Setter Property="Margin" Value="150,-18,150,0" />
+  </Style>
+
+  <Style Selector="Window.macos.fullscreen Border.praxis-status-bar">
+    <Setter Property="Margin" Value="150,-10,150,0" />
+  </Style>
+
   <Style Selector="Grid.praxis-glass-backdrop">
     <Setter Property="Background" Value="{DynamicResource PraxisScrimBrush}" />
   </Style>
