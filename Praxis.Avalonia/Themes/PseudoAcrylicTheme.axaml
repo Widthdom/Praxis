@@ -586,9 +586,12 @@
   <Style Selector="Border.praxis-status-bar">
     <Setter Property="BorderBrush" Value="{DynamicResource PraxisHairlineBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="15" />
-    <Setter Property="Padding" Value="16,0" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Height" Value="24" />
+    <Setter Property="Margin" Value="150,0" />
+    <Setter Property="Padding" Value="14,0" />
     <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="ClipToBounds" Value="True" />
   </Style>
 

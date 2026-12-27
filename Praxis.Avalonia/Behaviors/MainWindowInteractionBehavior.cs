@@ -1132,11 +1132,6 @@ public sealed class MainWindowInteractionBehavior
         {
             dockScroll.Margin = new Thickness(18, 8, 18, 0);
         }
-
-        if (statusBar is not null)
-        {
-            statusBar.Margin = new Thickness(18, 8, 18, 0);
-        }
     }
 
     private void ApplyWindowsWindowChromeHints()
