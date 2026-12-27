@@ -31,52 +31,10 @@
     <Grid x:Name="ChromeRow"
           Grid.Row="0"
           ColumnDefinitions="Auto,*,Auto"
-          MinHeight="36"
           Background="#01000000"
           chrome:WindowDecorationProperties.ElementRole="TitleBar"
           behaviors:WindowDragBehavior.IsDragArea="True">
-      <StackPanel x:Name="MacCaptionButtons"
-                  Orientation="Horizontal"
-                  Spacing="8"
-                  VerticalAlignment="Top">
-        <Button Classes="praxis-traffic praxis-close"
-                IsTabStop="False"
-                behaviors:WindowChromeButtonBehavior.Action="Close">
-          <ToolTip.Tip>
-            <TextBlock Classes="praxis-compact-tooltip" Text="Close" />
-          </ToolTip.Tip>
-          <Grid Classes="praxis-traffic-symbol praxis-traffic-close-glyph">
-            <Path Data="M 4.4 4.4 L 8.6 8.6 M 8.6 4.4 L 4.4 8.6"
-                  StrokeThickness="1.3"
-                  StrokeLineCap="Round" />
-          </Grid>
-        </Button>
-        <Button Classes="praxis-traffic praxis-minimize"
-                x:Name="MacMinimizeButton"
-                IsTabStop="False"
-                behaviors:WindowChromeButtonBehavior.Action="Minimize">
-          <ToolTip.Tip>
-            <TextBlock Classes="praxis-compact-tooltip" Text="Minimize" />
-          </ToolTip.Tip>
-          <Grid Classes="praxis-traffic-symbol praxis-traffic-minimize-glyph">
-            <Path Data="M 4 6.5 L 9 6.5"
-                  StrokeThickness="1.4"
-                  StrokeLineCap="Round" />
-          </Grid>
-        </Button>
-        <Button Classes="praxis-traffic praxis-maximize"
-                IsTabStop="False"
-                behaviors:WindowChromeButtonBehavior.Action="ToggleMaximize">
-          <ToolTip.Tip>
-            <TextBlock Classes="praxis-compact-tooltip" Text="Full Screen" />
-          </ToolTip.Tip>
-          <Grid Classes="praxis-traffic-symbol praxis-traffic-fullscreen-glyph">
-            <Path Data="M 3.6 3.6 L 8.2 3.6 L 3.6 8.2 Z" />
-            <Path Data="M 9.4 4.8 L 9.4 9.4 L 4.8 9.4 Z" />
-          </Grid>
-        </Button>
-      </StackPanel>
-
+      <!-- On macOS the system draws its own close, minimize, and full-screen buttons at the top left, over this row. -->
       <Border x:Name="MacTitleBarDragSurface"
               Grid.Column="1"
               Background="#01000000"

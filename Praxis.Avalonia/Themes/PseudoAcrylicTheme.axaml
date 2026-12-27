@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <Styles.Resources>
     <ResourceDictionary>
-      <!-- The palette is monochrome: emphasis comes from lightness alone. Only the status bar uses color (see StatusKindToBrushConverter). -->
+      <!-- The palette is monochrome: emphasis comes from lightness alone. Only the status bar uses color (see StatusKindToBrushConverter); the macOS window buttons are the system's own. -->
       <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Light">
           <SolidColorBrush x:Key="PraxisTextPrimaryBrush" Color="#1A1A1A" />
@@ -142,8 +142,12 @@
     <Setter Property="BoxShadow" Value="0 0 0 0 Transparent" />
   </Style>
 
+  <!-- The system rounds, outlines, and shades the titled macOS window, so the shell draws no corners or outline of its own. -->
   <Style Selector="Window.macos Border.praxis-shell">
     <Setter Property="Background" Value="{StaticResource PraxisMacShellBackground}" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="BoxShadow" Value="0 0 0 0 Transparent" />
   </Style>
 
   <Style Selector="Window.macos.light Border.praxis-shell">
@@ -260,90 +264,6 @@
     <Setter Property="Opacity" Value="0.7" />
   </Style>
 
-  <Style Selector="Button.praxis-traffic">
-    <Setter Property="Width" Value="12" />
-    <Setter Property="Height" Value="12" />
-    <Setter Property="MinWidth" Value="12" />
-    <Setter Property="MinHeight" Value="12" />
-    <Setter Property="Padding" Value="0" />
-    <Setter Property="CornerRadius" Value="6" />
-    <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="RenderTransformOrigin" Value="50%,50%" />
-    <Setter Property="HorizontalContentAlignment" Value="Center" />
-    <Setter Property="VerticalContentAlignment" Value="Center" />
-    <Setter Property="Template">
-      <ControlTemplate>
-        <Border Background="{TemplateBinding Background}"
-                CornerRadius="{TemplateBinding CornerRadius}">
-          <ContentPresenter Content="{TemplateBinding Content}"
-                            ContentTemplate="{TemplateBinding ContentTemplate}"
-                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
-        </Border>
-      </ControlTemplate>
-    </Setter>
-  </Style>
-
-  <Style Selector="Button.praxis-traffic:pointerover">
-    <Setter Property="Opacity" Value="1" />
-  </Style>
-
-  <Style Selector="Button.praxis-close">
-    <Setter Property="Background" Value="#D8D8D8" />
-  </Style>
-
-  <Style Selector="Button.praxis-minimize">
-    <Setter Property="Background" Value="#B8B8B8" />
-  </Style>
-
-  <Style Selector="Button.praxis-maximize">
-    <Setter Property="Background" Value="#989898" />
-  </Style>
-
-  <Style Selector="Button.praxis-traffic:focus /template/ ContentPresenter">
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderBrush" Value="Transparent" />
-  </Style>
-
-  <Style Selector="Button.praxis-traffic:pressed">
-    <Setter Property="RenderTransform" Value="none" />
-  </Style>
-
-  <Style Selector="Grid.praxis-traffic-symbol">
-    <Setter Property="Opacity" Value="0" />
-    <Setter Property="Width" Value="13" />
-    <Setter Property="Height" Value="13" />
-    <Setter Property="HorizontalAlignment" Value="Center" />
-    <Setter Property="VerticalAlignment" Value="Center" />
-    <Setter Property="IsHitTestVisible" Value="False" />
-  </Style>
-
-  <Style Selector="Grid.praxis-traffic-symbol Path">
-    <Setter Property="Stretch" Value="None" />
-  </Style>
-
-  <Style Selector="Grid.praxis-traffic-close-glyph Path">
-    <Setter Property="Stroke" Value="#99000000" />
-  </Style>
-
-  <Style Selector="Grid.praxis-traffic-minimize-glyph Path">
-    <Setter Property="Stroke" Value="#99000000" />
-  </Style>
-
-  <Style Selector="Grid.praxis-traffic-fullscreen-glyph Path">
-    <Setter Property="Fill" Value="#99000000" />
-    <Setter Property="Stroke" Value="Transparent" />
-  </Style>
-
-  <Style Selector="StackPanel:pointerover Grid.praxis-traffic-symbol">
-    <Setter Property="Opacity" Value="1" />
-  </Style>
-
-  <Style Selector="Button.praxis-minimize:disabled">
-    <Setter Property="Background" Value="#7A7A7A" />
-    <Setter Property="Opacity" Value="0.5" />
-  </Style>
-
   <Style Selector="Button.praxis-caption">
     <Setter Property="Width" Value="36" />
     <Setter Property="Height" Value="26" />
@@ -362,6 +282,15 @@
 
   <Style Selector="Window.windows Grid#ChromeRow">
     <Setter Property="MinHeight" Value="32" />
+  </Style>
+
+  <Style Selector="Grid#ChromeRow">
+    <Setter Property="MinHeight" Value="36" />
+  </Style>
+
+  <!-- The system's window buttons sit in the 18px shell margin plus the first 10px of this row, so a shorter row keeps the input row close to the status pill. -->
+  <Style Selector="Window.macos:not(.fullscreen) Grid#ChromeRow">
+    <Setter Property="MinHeight" Value="24" />
   </Style>
 
   <Style Selector="Window.windows StackPanel#WindowsCaptionButtons">
@@ -595,9 +524,10 @@
     <Setter Property="ClipToBounds" Value="True" />
   </Style>
 
-  <!-- On macOS the title row starts below the shell's top margin; reach into that margin so the pill centers between the window top and the input row. -->
+  <!-- On macOS the title row starts below the shell's top margin; reach into that margin and stop 28px below the window top
+       (18px margin + 24px row - 14px), so the pill centers on the system's window buttons in the standard 28px title bar. -->
   <Style Selector="Window.macos Border.praxis-status-bar">
-    <Setter Property="Margin" Value="150,-18,150,0" />
+    <Setter Property="Margin" Value="150,-18,150,14" />
   </Style>
 
   <Style Selector="Window.macos.fullscreen Border.praxis-status-bar">

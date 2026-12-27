@@ -69,12 +69,6 @@ public sealed class WindowChromeButtonBehavior
 
                 break;
             case WindowChromeAction.ToggleMaximize:
-                if (OperatingSystem.IsMacOS())
-                {
-                    MainWindowInteractionBehavior.ToggleMacFullScreen(window);
-                    break;
-                }
-
                 if (window.WindowState == WindowState.Normal)
                 {
                     MainWindowInteractionBehavior.CaptureNormalBoundsBeforeMaximize(window);
