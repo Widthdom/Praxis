@@ -6,6 +6,9 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ## [Unreleased]
 
+### Changed
+- **Status messages moved to the title bar** — Status messages now appear in the center of the title bar instead of in a reserved row below the Dock, and the button area gains that space. Long messages are shortened with an ellipsis, so they never overlap the window buttons.
+
 ### Fixed
 - **White line at the top of the window on Windows** — The light theme no longer draws a thin white line along the top edge of the main window.
 - **Repeated status messages disappearing early** — Each status message now stays for its full display time (5 seconds for errors, 2 seconds for others), even when it follows another message or repeats the same one.
@@ -610,6 +613,9 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 形式は Keep a Changelog に準拠し、バージョン管理は Semantic Versioning に従います。
 
 ## [Unreleased]
+
+### 変更
+- **ステータス通知をタイトルバーへ移動** — ステータス通知を、Dock の下に確保していた専用の行ではなく、タイトルバーの中央に表示するようにしました。空いた分だけボタン配置領域が広がります。長い文言は末尾を「…」で省略し、ウィンドウボタンには重なりません。
 
 ### 修正
 - **Windows のウィンドウ上辺の白い線** — ライトテーマで、メインウィンドウの上辺に細い白線が表示されないようにしました。

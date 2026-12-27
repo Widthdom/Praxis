@@ -26,7 +26,7 @@
                 chrome:WindowDecorationProperties.ElementRole="TitleBar"
                 behaviors:WindowDragBehavior.IsDragArea="True" />
         <Grid x:Name="ShellContent"
-              RowDefinitions="Auto,Auto,*,Auto,Auto"
+              RowDefinitions="Auto,Auto,*,Auto"
               Margin="18">
     <Grid x:Name="ChromeRow"
           Grid.Row="0"
@@ -125,6 +125,33 @@
                      FontSize="10" />
         </Button>
       </StackPanel>
+
+      <!-- Equal side margins (praxis-status-bar) keep the pill centered and clear of the window buttons, however long the message is. -->
+      <Border x:Name="StatusBar"
+              Grid.ColumnSpan="3"
+              Classes="praxis-status-bar"
+              IsHitTestVisible="False"
+              Opacity="0">
+        <Border.Background>
+          <MultiBinding Converter="{StaticResource StatusKindToBrushConverter}">
+            <Binding Path="Status.Kind" />
+            <Binding Path="SelectedTheme" />
+          </MultiBinding>
+        </Border.Background>
+        <Border.Transitions>
+          <Transitions>
+            <DoubleTransition Property="Opacity"
+                              Duration="0:0:0.25" />
+          </Transitions>
+        </Border.Transitions>
+        <TextBlock Text="{Binding Status.Message}"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   MaxLines="1"
+                   TextTrimming="CharacterEllipsis"
+                   Foreground="{Binding SelectedTheme, Converter={StaticResource StatusForegroundConverter}}"
+                   FontSize="12" />
+      </Border>
     </Grid>
 
     <Grid Grid.Row="1"
@@ -451,33 +478,7 @@
       </Border>
     </ScrollViewer>
 
-    <Border Grid.Row="4"
-            x:Name="StatusBar"
-            Classes="praxis-status-bar"
-            MinHeight="30"
-            Margin="0,8,0,0"
-            Opacity="0">
-      <Border.Background>
-        <MultiBinding Converter="{StaticResource StatusKindToBrushConverter}">
-          <Binding Path="Status.Kind" />
-          <Binding Path="SelectedTheme" />
-        </MultiBinding>
-      </Border.Background>
-      <Border.Transitions>
-        <Transitions>
-          <DoubleTransition Property="Opacity"
-                            Duration="0:0:0.25" />
-        </Transitions>
-      </Border.Transitions>
-      <TextBlock Text="{Binding Status.Message}"
-                 HorizontalAlignment="Center"
-                 VerticalAlignment="Center"
-                 TextTrimming="CharacterEllipsis"
-                 Foreground="{Binding SelectedTheme, Converter={StaticResource StatusForegroundConverter}}"
-                 FontSize="12" />
-    </Border>
-
-    <Grid Grid.RowSpan="5"
+    <Grid Grid.RowSpan="4"
           x:Name="ContextMenuOverlay"
           Margin="-18"
           IsVisible="{Binding IsContextMenuOpen}"
@@ -506,7 +507,7 @@
       </Border>
     </Grid>
 
-    <Grid Grid.RowSpan="5"
+    <Grid Grid.RowSpan="4"
           x:Name="EditorOverlay"
           Margin="-18"
           IsVisible="{Binding IsEditorOpen}"
@@ -731,7 +732,7 @@
       </Border>
     </Grid>
 
-    <Grid Grid.RowSpan="5"
+    <Grid Grid.RowSpan="4"
           x:Name="ConflictOverlay"
           Margin="-18"
           IsVisible="{Binding IsConflictDialogOpen}"
@@ -775,7 +776,7 @@
       </Border>
     </Grid>
 
-    <Border Grid.RowSpan="5"
+    <Border Grid.RowSpan="4"
             x:Name="CopyToast"
             Classes="praxis-copy-toast"
             IsVisible="False"

@@ -119,6 +119,40 @@ public class AvaloniaShellSourceGuardTests
     }
 
     [Fact]
+    public void StatusBar_StaysInTitleBarClearOfWindowButtons()
+    {
+        var xaml = ReadRepositoryFile("Praxis.Avalonia", "Views", "MainWindow.axaml");
+        var theme = ReadRepositoryFile("Praxis.Avalonia", "Themes", "PseudoAcrylicTheme.axaml");
+        var behavior = ReadRepositoryFile("Praxis.Avalonia", "Behaviors", "MainWindowInteractionBehavior.cs");
+
+        var statusStart = xaml.IndexOf("x:Name=\"StatusBar\"", StringComparison.Ordinal);
+        Assert.InRange(
+            statusStart,
+            xaml.IndexOf("x:Name=\"ChromeRow\"", StringComparison.Ordinal),
+            xaml.IndexOf("x:Name=\"TopInputRow\"", StringComparison.Ordinal));
+
+        var statusTag = xaml[statusStart..xaml.IndexOf('>', statusStart)];
+        Assert.Contains("Grid.ColumnSpan=\"3\"", statusTag, StringComparison.Ordinal);
+        Assert.Contains("IsHitTestVisible=\"False\"", statusTag, StringComparison.Ordinal);
+        Assert.DoesNotContain("Margin=", statusTag, StringComparison.Ordinal);
+
+        var styleStart = theme.IndexOf("Selector=\"Border.praxis-status-bar\"", StringComparison.Ordinal);
+        var style = theme[styleStart..theme.IndexOf("</Style>", styleStart, StringComparison.Ordinal)];
+        Assert.Contains("Property=\"Margin\" Value=\"150,0\"", style, StringComparison.Ordinal);
+        Assert.DoesNotContain("statusBar.Margin", behavior, StringComparison.Ordinal);
+
+        // macOS keeps an 18px (10px in full screen) shell margin above the title row; the pill reaches into it to center vertically.
+        var macStart = theme.IndexOf("Selector=\"Window.macos Border.praxis-status-bar\"", StringComparison.Ordinal);
+        Assert.True(macStart >= 0);
+        var macStyle = theme[macStart..theme.IndexOf("</Style>", macStart, StringComparison.Ordinal)];
+        Assert.Contains("Property=\"Margin\" Value=\"150,-18,150,0\"", macStyle, StringComparison.Ordinal);
+        var macFullScreenStart = theme.IndexOf("Selector=\"Window.macos.fullscreen Border.praxis-status-bar\"", StringComparison.Ordinal);
+        Assert.True(macFullScreenStart >= 0);
+        var macFullScreenStyle = theme[macFullScreenStart..theme.IndexOf("</Style>", macFullScreenStart, StringComparison.Ordinal)];
+        Assert.Contains("Property=\"Margin\" Value=\"150,-10,150,0\"", macFullScreenStyle, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void MainWindow_RestoresCommandFocusOnWindowActivation()
     {
         var behavior = ReadRepositoryFile("Praxis.Avalonia", "Behaviors", "MainWindowInteractionBehavior.cs");
