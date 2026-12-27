@@ -6,6 +6,9 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ## [Unreleased]
 
+### Fixed
+- **White line at the top of the window on Windows** — The light theme no longer draws a thin white line along the top edge of the main window.
+
 ## [2.1.0] - 2026-12-27
 
 ### Changed
@@ -606,6 +609,9 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 形式は Keep a Changelog に準拠し、バージョン管理は Semantic Versioning に従います。
 
 ## [Unreleased]
+
+### 修正
+- **Windows のウィンドウ上辺の白い線** — ライトテーマで、メインウィンドウの上辺に細い白線が表示されないようにしました。
 
 ## [2.1.0] - 2026-12-27
 
