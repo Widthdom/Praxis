@@ -833,6 +833,31 @@
     <Setter Property="BorderBrush" Value="Transparent" />
   </Style>
 
+  <!-- The buttons bind their tip to the button itself, and this template builds the content only when a tip opens.
+       An inline tip would add 13 controls to every button that comes into view while scrolling. -->
+  <Style Selector="Button.praxis-launcher ToolTip, Button.praxis-dock ToolTip">
+    <Setter Property="ContentTemplate">
+      <DataTemplate x:CompileBindings="False">
+        <Grid Classes="praxis-tooltip-grid"
+              RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto"
+              ColumnDefinitions="92,*">
+          <TextBlock Classes="praxis-tooltip-label" Text="ButtonText" />
+          <TextBlock Grid.Column="1" Text="{Binding Text}" />
+          <TextBlock Grid.Row="1" Classes="praxis-tooltip-label" Text="Command" />
+          <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Command}" />
+          <TextBlock Grid.Row="2" Classes="praxis-tooltip-label" Text="Tool" />
+          <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding CommandPath}" />
+          <TextBlock Grid.Row="3" Classes="praxis-tooltip-label" Text="Arguments" />
+          <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Arguments}" />
+          <TextBlock Grid.Row="4" Classes="praxis-tooltip-label" Text="Clip Word" />
+          <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding ClipText}" />
+          <TextBlock Grid.Row="5" Classes="praxis-tooltip-label" Text="Note" />
+          <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Note}" />
+        </Grid>
+      </DataTemplate>
+    </Setter>
+  </Style>
+
   <Style Selector="Grid.praxis-tooltip-grid">
     <Setter Property="RowSpacing" Value="3" />
     <Setter Property="ColumnSpacing" Value="10" />
