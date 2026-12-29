@@ -269,6 +269,29 @@ public class AvaloniaShellSourceGuardTests
     }
 
     [Fact]
+    public void LauncherButtons_StayCheapToBuildAndDraw()
+    {
+        var theme = ReadRepositoryFile("Praxis.Avalonia", "Themes", "PseudoAcrylicTheme.axaml");
+        var xaml = ReadRepositoryFile("Praxis.Avalonia", "Views", "MainWindow.axaml");
+
+        // The tip content is built from the theme's template when it opens, not once per button.
+        Assert.DoesNotContain("praxis-tooltip-grid", xaml, StringComparison.Ordinal);
+        Assert.Equal(2, xaml.Split("ToolTip.Tip=\"{Binding}\"").Length - 1);
+        Assert.Contains("Selector=\"Button.praxis-launcher ToolTip, Button.praxis-dock ToolTip\"", theme, StringComparison.Ordinal);
+
+        // Avalonia renders every BoxShadow through an offscreen filter on every frame.
+        foreach (var button in new[] { "praxis-launcher", "praxis-dock" })
+        {
+            var start = theme.IndexOf($"<Style Selector=\"Button.{button}\">", StringComparison.Ordinal);
+            Assert.True(start >= 0);
+            var style = theme[start..theme.IndexOf("</Style>", start, StringComparison.Ordinal)];
+            Assert.Contains("praxis-button-shadow", style, StringComparison.Ordinal);
+            Assert.DoesNotContain($"<Style Selector=\"Button.{button} /template/ Border#Chrome\">", theme, StringComparison.Ordinal);
+            Assert.DoesNotContain("BoxShadow", style, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
     public void AvaloniaTheme_KeepsWindowsAcrylicBackdropVisible()
     {
         var theme = ReadRepositoryFile("Praxis.Avalonia", "Themes", "PseudoAcrylicTheme.axaml").ReplaceLineEndings("\n");

@@ -18,6 +18,7 @@ public partial class MainModel : ObservableObject
     private readonly List<LauncherButtonModel> dragTargets = [];
     private readonly List<LauncherButtonModel> filteredButtons = [];
     private const double ViewportMargin = 240;
+    private const double ViewportRetentionMargin = 960;
     private double viewportX;
     private double viewportY;
     private double viewportWidth;
@@ -104,12 +105,14 @@ public partial class MainModel : ObservableObject
             return;
         }
 
+        // Until the first viewport arrives, every button is shown; those must not count as worth keeping.
+        var hadViewport = viewportWidth > 0 && viewportHeight > 0;
         viewportX = Math.Max(0, scrollX);
         viewportY = Math.Max(0, scrollY);
         viewportWidth = width;
         viewportHeight = height;
         RefreshPlacementSurfaceExtent();
-        RefreshVisibleButtons();
+        RefreshVisibleButtons(hadViewport ? ViewportRetentionMargin : ViewportMargin);
     }
 
     public async Task InitializeAsync(CancellationToken cancellationToken = default)
@@ -1011,25 +1014,27 @@ public partial class MainModel : ObservableObject
             Math.Max(0, PlacementSurfaceHeight - viewportHeight));
     }
 
-    private void RefreshVisibleButtons()
+    private void RefreshVisibleButtons(double retentionMargin = ViewportRetentionMargin)
     {
         IEnumerable<LauncherButtonModel> source = filteredButtons;
         if (viewportWidth > 0 && viewportHeight > 0)
         {
-            var left = Math.Max(0, viewportX - ViewportMargin);
-            var top = Math.Max(0, viewportY - ViewportMargin);
-            var right = viewportX + viewportWidth + ViewportMargin;
-            var bottom = viewportY + viewportHeight + ViewportMargin;
-
+            // Building a button's controls is expensive, so buttons already shown stay until they are much
+            // farther away. Otherwise scrolling back and forth would rebuild them every time.
+            var shown = new HashSet<LauncherButtonModel>(VisibleButtons);
             source = source.Where(button =>
-                button.X < right &&
-                button.X + button.Width > left &&
-                button.Y < bottom &&
-                button.Y + button.Height > top);
+                IsNearViewport(button, ViewportMargin) ||
+                (shown.Contains(button) && IsNearViewport(button, retentionMargin)));
         }
 
         ApplyVisibleButtonsDiff(source.ToList());
     }
+
+    private bool IsNearViewport(LauncherButtonModel button, double margin)
+        => button.X < viewportX + viewportWidth + margin &&
+           button.X + button.Width > Math.Max(0, viewportX - margin) &&
+           button.Y < viewportY + viewportHeight + margin &&
+           button.Y + button.Height > Math.Max(0, viewportY - margin);
 
     private void ApplyVisibleButtonsDiff(IReadOnlyList<LauncherButtonModel> target)
     {

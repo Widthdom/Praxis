@@ -97,6 +97,14 @@ Because these approaches caused the modal to snap focus back to `ButtonText` whe
 
 Future work should avoid reintroducing repeated focus timers or pointer hit-test suppression on `ButtonText`. If this issue is revisited, prefer investigating Avalonia TextBox focus/caret ordering on Windows, modal overlay focus scope behavior, or a smaller change at the editor-open command/model boundary.
 
+### Placement Area Performance
+Scrolling redraws the whole placement area every frame, so the cost of one launcher button is multiplied by every button on screen.
+
+- `MainModel` puts only buttons near the viewport in `VisibleButtons`: they enter within `ViewportMargin` and leave only beyond the larger `ViewportRetentionMargin`. Keep that gap, or scrolling back and forth rebuilds the same controls.
+- Do not put `BoxShadow` on launcher or Dock buttons. Avalonia draws each one through an offscreen filter, even with zero blur. Use the `praxis-button-shadow` border.
+- Do not declare tooltip content inline in the button template. Bind `ToolTip.Tip` to the button and let the template in `PseudoAcrylicTheme.axaml` build it when the tip opens.
+- Converters used by launcher buttons take brushes from `SharedBrushes`, so an unchanged color does not restart the background transition.
+
 ### Build
 ```bash
 dotnet restore Praxis.slnx
@@ -201,6 +209,14 @@ Avalonia 編集モーダルには、Windows のみ `ButtonText` テキストボ�
 このため、`MainWindowInteractionBehavior` から Windows 専用の `ButtonText` focus 処理はすべて削除しています。現在は Windows / macOS 共通の単純な初期フォーカス処理だけを使います。すなわち、`ButtonText` に focus し、新規作成時だけ全選択し、通常編集時は一度だけ末尾に caret を置きます。
 
 今後この課題を再調査する場合も、`ButtonText` に対する繰り返し focus timer や pointer hit-test 抑止を戻すのは避けてください。Avalonia の Windows TextBox における focus/caret 適用順、modal overlay の focus scope、または editor open command/model 境界でのより小さい変更を調べる方針が望ましいです。
+
+### ボタン配置領域の性能
+スクロール中は毎フレーム配置領域全体を再描画するため、launcher button 1 個のコストが画面上の個数分だけ効きます。
+
+- `MainModel` は viewport 付近のボタンだけを `VisibleButtons` に入れます。`ViewportMargin` 以内で追加し、それより広い `ViewportRetentionMargin` を超えたときだけ外します。この差をなくすと、往復スクロールのたびに同じ control を作り直します。
+- launcher button と Dock button に `BoxShadow` を付けないでください。Avalonia は blur が 0 でも 1 つずつ offscreen filter を通して描画します。代わりに `praxis-button-shadow` の Border を使います。
+- tooltip の中身を button template に直接書かないでください。`ToolTip.Tip` には button を bind し、表示時に `PseudoAcrylicTheme.axaml` の template で生成します。
+- launcher button 用の converter は `SharedBrushes` から brush を取得します。色が変わらないときに背景の transition が再開するのを防ぎます。
 
 ### ビルド
 ```bash
