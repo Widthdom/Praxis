@@ -101,6 +101,7 @@ Future work should avoid reintroducing repeated focus timers or pointer hit-test
 Scrolling redraws the whole placement area every frame, so the cost of one launcher button is multiplied by every button on screen.
 
 - `MainModel` puts only buttons near the viewport in `VisibleButtons`: they enter within `ViewportMargin` and leave only beyond the larger `ViewportRetentionMargin`. Keep that gap, or scrolling back and forth rebuilds the same controls.
+- Do not put `BoxShadow` on launcher or Dock buttons. Avalonia draws each one through an offscreen filter, even with zero blur. Use the `praxis-button-shadow` border.
 
 ### Build
 ```bash
@@ -211,6 +212,7 @@ Avalonia 編集モーダルには、Windows のみ `ButtonText` テキストボ�
 スクロール中は毎フレーム配置領域全体を再描画するため、launcher button 1 個のコストが画面上の個数分だけ効きます。
 
 - `MainModel` は viewport 付近のボタンだけを `VisibleButtons` に入れます。`ViewportMargin` 以内で追加し、それより広い `ViewportRetentionMargin` を超えたときだけ外します。この差をなくすと、往復スクロールのたびに同じ control を作り直します。
+- launcher button と Dock button に `BoxShadow` を付けないでください。Avalonia は blur が 0 でも 1 つずつ offscreen filter を通して描画します。代わりに `praxis-button-shadow` の Border を使います。
 
 ### ビルド
 ```bash

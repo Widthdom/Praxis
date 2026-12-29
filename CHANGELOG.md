@@ -7,7 +7,7 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 ## [Unreleased]
 
 ### Fixed
-- **Sluggish scrolling with many buttons** — Scrolling the button area vertically or horizontally is smoother when it holds many buttons. Buttons that scroll out of view now stay ready until they are far away instead of being rebuilt on the way back.
+- **Sluggish scrolling with many buttons** — Scrolling the button area vertically or horizontally is smoother when it holds many buttons. Buttons that scroll out of view now stay ready until they are far away instead of being rebuilt on the way back, and their shadows are drawn without a costly blur on every frame.
 
 ## [2.2.0] - 2026-12-27
 

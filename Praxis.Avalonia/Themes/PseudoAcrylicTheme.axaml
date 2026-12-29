@@ -28,7 +28,7 @@
           <SolidColorBrush x:Key="PraxisScrimBrush" Color="#40000000" />
           <SolidColorBrush x:Key="PraxisMarqueeBrush" Color="#26000000" />
           <BoxShadows x:Key="PraxisFocusRing">0 0 0 3 #2E000000</BoxShadows>
-          <BoxShadows x:Key="PraxisButtonShadow">0 1 2 0 #26000000</BoxShadows>
+          <SolidColorBrush x:Key="PraxisButtonShadowBrush" Color="#19000000" />
           <BoxShadows x:Key="PraxisPanelShadow">0 10 30 0 #33000000</BoxShadows>
           <BoxShadows x:Key="PraxisSheetShadow">0 24 64 0 #4D000000</BoxShadows>
         </ResourceDictionary>
@@ -55,7 +55,7 @@
           <SolidColorBrush x:Key="PraxisScrimBrush" Color="#80000000" />
           <SolidColorBrush x:Key="PraxisMarqueeBrush" Color="#33FFFFFF" />
           <BoxShadows x:Key="PraxisFocusRing">0 0 0 3 #40FFFFFF</BoxShadows>
-          <BoxShadows x:Key="PraxisButtonShadow">0 1 2 0 #59000000</BoxShadows>
+          <SolidColorBrush x:Key="PraxisButtonShadowBrush" Color="#3B000000" />
           <BoxShadows x:Key="PraxisPanelShadow">0 10 30 0 #80000000</BoxShadows>
           <BoxShadows x:Key="PraxisSheetShadow">0 24 64 0 #99000000</BoxShadows>
         </ResourceDictionary>
@@ -388,6 +388,16 @@
     <Setter Property="ClipToBounds" Value="True" />
   </Style>
 
+  <!-- Looks like the box shadow "0 1 2 0", but as a plain fill whose half-pixel overhang softens the edge.
+       Avalonia draws every BoxShadow through an offscreen filter, even an unblurred one, on every frame; with many buttons that slows scrolling. -->
+  <Style Selector="Border.praxis-button-shadow">
+    <Setter Property="Background" Value="{DynamicResource PraxisButtonShadowBrush}" />
+    <Setter Property="CornerRadius" Value="10.5" />
+    <Setter Property="Margin" Value="-0.5,0,-0.5,-1.5" />
+    <Setter Property="UseLayoutRounding" Value="False" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+  </Style>
+
   <Style Selector="Button.praxis-launcher">
     <Setter Property="Foreground" Value="{DynamicResource PraxisTextPrimaryBrush}" />
     <Setter Property="FontSize" Value="13" />
@@ -399,29 +409,28 @@
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="Template">
       <ControlTemplate>
-        <Border x:Name="Chrome"
-                Background="{TemplateBinding Background}"
-                BorderBrush="{TemplateBinding BorderBrush}"
-                BorderThickness="{TemplateBinding BorderThickness}"
-                CornerRadius="{TemplateBinding CornerRadius}">
-          <Border.Transitions>
-            <Transitions>
-              <BrushTransition Property="Background" Duration="0:0:0.12" />
-              <DoubleTransition Property="Opacity" Duration="0:0:0.08" />
-            </Transitions>
-          </Border.Transitions>
-          <ContentPresenter Content="{TemplateBinding Content}"
-                            ContentTemplate="{TemplateBinding ContentTemplate}"
-                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                            Margin="{TemplateBinding Padding}" />
-        </Border>
+        <Panel>
+          <Border Classes="praxis-button-shadow" />
+          <Border x:Name="Chrome"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}">
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.12" />
+                <DoubleTransition Property="Opacity" Duration="0:0:0.08" />
+              </Transitions>
+            </Border.Transitions>
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                              Margin="{TemplateBinding Padding}" />
+          </Border>
+        </Panel>
       </ControlTemplate>
     </Setter>
-  </Style>
-
-  <Style Selector="Button.praxis-launcher /template/ Border#Chrome">
-    <Setter Property="BoxShadow" Value="{DynamicResource PraxisButtonShadow}" />
   </Style>
 
   <Style Selector="Button.praxis-launcher:pressed /template/ Border#Chrome">
@@ -451,29 +460,28 @@
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="Template">
       <ControlTemplate>
-        <Border x:Name="Chrome"
-                Background="{TemplateBinding Background}"
-                BorderBrush="{TemplateBinding BorderBrush}"
-                BorderThickness="{TemplateBinding BorderThickness}"
-                CornerRadius="{TemplateBinding CornerRadius}">
-          <Border.Transitions>
-            <Transitions>
-              <BrushTransition Property="Background" Duration="0:0:0.12" />
-              <DoubleTransition Property="Opacity" Duration="0:0:0.08" />
-            </Transitions>
-          </Border.Transitions>
-          <ContentPresenter Content="{TemplateBinding Content}"
-                            ContentTemplate="{TemplateBinding ContentTemplate}"
-                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                            Margin="{TemplateBinding Padding}" />
-        </Border>
+        <Panel>
+          <Border Classes="praxis-button-shadow" />
+          <Border x:Name="Chrome"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}">
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.12" />
+                <DoubleTransition Property="Opacity" Duration="0:0:0.08" />
+              </Transitions>
+            </Border.Transitions>
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                              Margin="{TemplateBinding Padding}" />
+          </Border>
+        </Panel>
       </ControlTemplate>
     </Setter>
-  </Style>
-
-  <Style Selector="Button.praxis-dock /template/ Border#Chrome">
-    <Setter Property="BoxShadow" Value="{DynamicResource PraxisButtonShadow}" />
   </Style>
 
   <Style Selector="Button.praxis-dock:pressed /template/ Border#Chrome">
