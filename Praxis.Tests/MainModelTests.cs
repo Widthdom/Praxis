@@ -316,6 +316,34 @@ public class MainModelTests
     }
 
     [Fact]
+    public void UpdateViewport_KeepsShownButtonsWhileScrollingBackAndForth()
+    {
+        var model = new MainModel(
+            new StubLauncherExecutionService(),
+            new InMemoryLauncherButtonRepository());
+        var first = new LauncherButtonModel { Text = "Item first", X = 20, Y = 20, Width = 100, Height = 40 };
+        var last = new LauncherButtonModel { Text = "Item last", X = 20, Y = 820, Width = 100, Height = 40 };
+        model.Buttons.Add(first);
+        model.Buttons.Add(last);
+        model.SearchText = "item";
+        model.UpdateViewport(0, 0, 200, 200);
+        Assert.Same(first, Assert.Single(model.VisibleButtons));
+
+        model.UpdateViewport(0, 700, 200, 200);
+        Assert.Equal([first, last], model.VisibleButtons);
+
+        var changes = 0;
+        model.VisibleButtons.CollectionChanged += (_, _) => changes++;
+        model.UpdateViewport(0, 0, 200, 200);
+        model.UpdateViewport(0, 700, 200, 200);
+
+        Assert.Equal(0, changes);
+
+        model.SearchText = "last";
+        Assert.Same(last, Assert.Single(model.VisibleButtons));
+    }
+
+    [Fact]
     public void UpdateViewport_SizesPlacementSurfaceToViewportWhenVisibleButtonsFit()
     {
         var model = new MainModel(
