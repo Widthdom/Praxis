@@ -46,7 +46,7 @@ public sealed class LauncherButtonBackgroundConverter : IMultiValueConverter
     }
 
     private static IBrush Brush(string color)
-        => new SolidColorBrush(Color.Parse(color));
+        => SharedBrushes.Get(color);
 
     private static bool ResolveLight(ThemeMode theme)
         => theme switch

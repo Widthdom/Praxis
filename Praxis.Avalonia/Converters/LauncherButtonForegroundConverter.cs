@@ -29,5 +29,5 @@ public sealed class LauncherButtonForegroundConverter : IMultiValueConverter
         };
 
     private static IBrush Brush(string color)
-        => new SolidColorBrush(Color.Parse(color));
+        => SharedBrushes.Get(color);
 }
